@@ -61,7 +61,14 @@ params_trt_effects.tex: plots/trt_effects.pdf
 ../computed_objects/condition_on_pool_size.rds: ../analysis/co_condition_on_pool_size.R
 	cd ../analysis && ./co_condition_on_pool_size.R
 
-tables = 
+tables =
+tables += tables/high_tier_adjustment.tex
+
+# The generated rows are tracked so text-only builds can use them without the encoder.
+PYTHON ?= python3
+.PHONY: high-tier-adjustment
+high-tier-adjustment tables/high_tier_adjustment.tex:
+	$(PYTHON) ../analysis/high_tier_adjustment.py
 
 tables += ./tables/welfare.tex
 tables/welfare.tex: ../analysis/table_welfare.R

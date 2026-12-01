@@ -843,7 +843,7 @@ This is unsurprising, but note that this pattern is not a prediction of the mode
 We adopt this simplification deliberately: the model is designed to study how revelation \emph{changes} the applicant pool (that is, the difference $\hat{\beta}^1_k - \hat{\beta}^0_k$ within each tier), not to explain the baseline levels $\hat{\beta}^0_k$ that would arise in the message's absence.
 
 The point estimates for applicant quality, proxied by prior earnings~\citep{pallais2010inefficient}, have the signs predicted by Proposition~\ref{comparison1}.
-Relative to openings where preferences were hidden, applicants' cumulative prior earnings were \EffectEarningsExperienceHighTierRegression{}\% higher in the high tier and \EffectEarningsExperienceMedTierRegression{}\% higher in the medium tier. The 95\% confidence interval for the high-tier estimate includes zero.
+Relative to openings where preferences were hidden, applicants' cumulative prior earnings were \EffectEarningsExperienceHighTierRegression{}\% higher in the high tier and \EffectEarningsExperienceMedTierRegression{}\% higher in the medium tier. The 95\% confidence interval for the high-tier estimate includes zero. As an exploratory check, we predict applicant experience from characteristics of the opening and its employer. The adjusted high-tier earnings estimate is 7.34 log points, close to the unadjusted 7.44, and its standard error falls from 3.97 to 3.67 log points (Table~\ref{tab:high_tier_adjustment}).
 The largest change was in the low tier, where applicants' prior earnings were \EffectEarningsExperienceLowTierRegression{}\% lower when preferences were revealed.
 
 %% \subsection{Worker sorting alters the composition of applicants, but low-type workers sort less} \label{sec:applicant_pool_quantiles}
@@ -2067,6 +2067,24 @@ Similar tier shares are consistent with truthful reporting, but switches in oppo
 \subsection{Additional Empirical Results}\label{online_app:additional_empirical}
 
 
+
+\subsubsection{Adjusting for opening characteristics in the high tier}
+
+Some high-tier openings would attract more experienced applicants even if workers could not see the employer's tier. We use the 1,653 hidden openings to predict that baseline for the same 4,978 high-tier first openings used in the applicant sorting analysis. We fit separate ridge regressions for the opening's mean log prior earnings and mean log prior hours. Predictors include job category and subcategory, requested skills, preferred prior platform hours, expected duration, description length, attachment status, employer country and tenure, prior postings, contractors and spending, and month of assignment.
+
+We split openings into five folds stratified by disclosure status. For each held-out fold, we tune the ridge penalty by four-fold cross-validation on hidden openings in the other folds, then fit on those hidden openings. We average the held-out predictions from three splits and subtract each opening's prediction from its observed outcome. Table~\ref{tab:high_tier_adjustment} compares the mean residual for shown openings with that for hidden openings. The structured predictors explain 14.9\% of the variation in earnings among held-out hidden openings. Adding title words and MiniLM embeddings raises this to 15.6\%. Using OpenAI embeddings with the same title words raises it to 16.2\%. The corresponding standard errors are 3.65 and 3.63 log points. For prior hours, the estimates are positive and all intervals include zero.
+
+\begin{table}[htbp]
+\centering
+\caption{Applicant experience when the high tier is shown, with and without adjustment for opening characteristics}
+\label{tab:high_tier_adjustment}
+\small
+\input{tables/high_tier_adjustment.tex}
+\par\smallskip
+\begin{minipage}{0.96\linewidth}\footnotesize
+\emph{Notes:} Each opening receives equal weight. The sample includes 3,325 shown and 1,653 hidden openings from the ambiguous arm, with the same applicant eligibility restrictions as Figure~\ref{fig:compare_experience}. Estimates and approximate Welch intervals are in log points (100 times the difference in mean logs). Hidden $R^2$ measures prediction accuracy on held-out controls. The title specifications add word unigrams and bigrams, to the structured predictors, then separately add either 384-dimensional MiniLM embeddings or 3,072-dimensional OpenAI \texttt{text-embedding-3-large} embeddings of the same titles. Both encoders use unit-length vectors.
+\end{minipage}
+\end{table}
 
 \subsubsection{Quantile Analysis of Sorting by Experience}
 \label{online_app:empirical_analysis}
