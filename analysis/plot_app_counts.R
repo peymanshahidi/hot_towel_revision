@@ -16,14 +16,14 @@ GetResults <- function(df.est, sample){
                          factor(tier,
                                 levels = c("Low Tier",
                                            "Medium Tier", "High Tier")))
-    V <- vcov(m)
+    V <- vcov(m, type = "robust")
     X <- model.matrix(~contractor.shown * tier, data = df.skel)
     df.skel$y.hat <- as.numeric(X %*% coef(m))
     df.skel$se <- sqrt(as.numeric(unname(rowSums((X %*% V) * X))))
 
     m.pooled <- felm(log(num_applications) ~ contractor.shown | 0 | 0 | 0,
                      data = df.est)
-    V <- vcov(m.pooled)
+    V <- vcov(m.pooled, type = "robust")
     df.skel.pooled <- expand.grid(contractor.shown = c(TRUE, FALSE),
                                   tier = "Pooled") %>% as.data.frame
     X <- model.matrix(~contractor.shown, data = df.skel.pooled)
@@ -68,7 +68,7 @@ g <- ggplot(data = df.skel, aes(x = tier, y = y.hat,
             ) + 
     geom_line(position = pd) +  
     geom_point(position = pd) + 
-    geom_ribbon(aes(ymin = y.hat - 2*se, ymax = y.hat + 2*se),
+    geom_ribbon(aes(ymin = y.hat - 1.96*se, ymax = y.hat + 1.96*se),
                 alpha = 0.15,
                 position = pd) +
     geom_dl(aes(label = pretty.contractor.shown),
@@ -81,11 +81,12 @@ g <- ggplot(data = df.skel, aes(x = tier, y = y.hat,
                                      )
           ) +
     expand_limits(x = c(-2, 4)) +
+    scale_x_discrete(labels = function(tier) ifelse(tier == "Pooled", "All tiers", tier)) +
     facet_wrap(~sample, ncol = 2) + 
     xlab("Employer vertical preferences") +
     ylab("Log\napplication\ncount") +
     geom_errorbar(data = . %>% filter(tier == "Pooled"),
-                  aes(x = tier, ymin = y.hat - 2*se, ymax = y.hat + 2*se),
+                  aes(x = tier, ymin = y.hat - 1.96*se, ymax = y.hat + 1.96*se),
                   position = pd,
                   width = 0.1
                   ) +
@@ -95,5 +96,6 @@ g <- ggplot(data = df.skel, aes(x = tier, y = y.hat,
 JJHmisc::writeImage(g, "app_counts",
                     width = 6,
                     height = 3,
+                    svg.include = TRUE,
                     path = "../writeup/plots/")
 

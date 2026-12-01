@@ -4,9 +4,6 @@ suppressPackageStartupMessages(
     library(HotTowelR)
 )
 
-scale.z <- function(x) (x - mean(x, na.rm = TRUE))/sd(x, na.rm = TRUE)
-
-
 df.openings <- readRDS("../etl/transformed/openings.rds") %>% as.data.frame %>% 
     mutate(
         log.num.apps = log(num_applications),
@@ -14,19 +11,16 @@ df.openings <- readRDS("../etl/transformed/openings.rds") %>% as.data.frame %>%
         any.hires = I(num_hires > 0), 
         log.wage = log(mean_wage_over_contract),
         log.hours = log(hours),
-        log.total_charge = ifelse(total_charge > 0, log(total_charge), 0),
+        log.total_charge = log(pmax(total_charge, 0)),
         nps_score_cli = (nps_score_cli - mean(nps_score_cli, na.rm = TRUE))/sd(nps_score_cli, na.rm = TRUE), 
         average_feedback_to_contractor = (average_feedback_to_contractor - mean(average_feedback_to_contractor, na.rm = TRUE))/sd(average_feedback_to_contractor, na.rm = TRUE),
         average_feedback_to_client = (average_feedback_to_client - mean(average_feedback_to_client, na.rm = TRUE))/sd(average_feedback_to_client, na.rm = TRUE)
         )
 
-df.all <- df.openings %>% filter(
-                              1 == 1 
-                              & !bad  
-                              & visibility != "private"
-                              & num_applications > 0) 
-
-
+df.all <- df.openings %>%
+    filter(G2 | G3 | G4 | G5 | G6, !bad, visibility != "private", num_applications > 0) %>%
+    mutate(arm = ifelse(G2 | G3, "Explicit", "Ambiguous"),
+           shown = as.integer(contractor.shown == TRUE))
 
 to.estimate <- list(
     list(outcome = "log.num.apps", label = "Log num. applications", restrictions = "1==1"),
@@ -41,98 +35,48 @@ to.estimate <- list(
     )
 
 
-GetOutcome <- function(df, params){
-    df.est <- subset(df, eval(parse(text = params$restrictions)))
-    get.mu <- . %>% filter(!contractor.shown) %>% (function(x) x[[params$outcome]]) %>% mean 
-    pooled.mu <- df.est %>% get.mu
-    low.mu <- df.est %>% filter(tier == "Low Tier") %>% get.mu
-    low.n <- df.est %>% filter(tier == "Low Tier") %>% nrow
-    med.mu <- df.est %>% filter(tier == "Medium Tier") %>% get.mu
-    med.n <- df.est %>% filter(tier == "Medium Tier") %>% nrow
-    high.mu <-df.est %>% filter(tier == "High Tier") %>% get.mu
-    high.n <- df.est %>% filter(tier == "High Tier") %>% nrow
-    #m <- lm(as.formula(paste0(params$outcome,
-    #                          "~ contractor.shown:tier - 1 + tier")),
-    #        data = df.est)
-    m <- felm(as.formula(paste0(params$outcome,
-                              "~ contractor.shown:tier - 1 + tier|0|0|employer")),
-            data = df.est)
-    m.pooled <- felm(as.formula(paste0(params$outcome,
-                              "~ contractor.shown | 0 | 0 | employer")),
-                     data = df.est)
-    pooled.n <- df.est %>% nrow
-    num.groups <- df.est %$% employer %>% unique %>% length
-    delta.pooled <- coef(m.pooled)[["contractor.shownTRUE"]]
-    se.pooled <- sqrt(vcov(m.pooled)["contractor.shownTRUE", "contractor.shownTRUE"])
-    t.stat.pooled <- delta.pooled / se.pooled 
-    delta <- coef(m)[4:6]
-    delta.se = sqrt(diag(vcov(m)))[4:6]
-    label <- params$label
-    data.frame(delta = c(delta.pooled, delta),
-               delta.se = c(se.pooled, delta.se),
-               delta.t.stat = c(t.stat.pooled, delta / delta.se),
-               tier = c("Pooled", "Low Tier", "Medium Tier", "High Tier"),
-               mu = c(pooled.mu, low.mu, med.mu, high.mu),
-               n = c(pooled.n, low.n, med.n, high.n),
-               num.groups = c(num.groups, num.groups, num.groups, num.groups)
-               ) %>% 
-        mutate(
-            outcome = label
-        )
+# Standardize the shown-minus-hidden contrast to the observed arm shares.
+# The joint fit retains covariance when an employer contributes to multiple cells.
+arm_average <- function(data, outcome, tier_label) {
+    data$y <- as.numeric(data[[outcome]])
+    data <- data[is.finite(data$y), ]
+    data$cell <- factor(paste(data$arm, data$shown))
+    fit <- felm(y ~ 0 + cell | 0 | 0 | employer, data = data)
+    shares <- prop.table(table(data$arm))
+    hidden <- paste0("cell", names(shares), " 0")
+    shown <- paste0("cell", names(shares), " 1")
+    b <- coef(fit)
+    contrast <- setNames(numeric(length(b)), names(b))
+    stopifnot(all(c(hidden, shown) %in% names(contrast)))
+    contrast[hidden] <- -as.numeric(shares)
+    contrast[shown] <- as.numeric(shares)
+    delta <- sum(contrast * b)
+    se <- sqrt(drop(crossprod(contrast, vcov(fit) %*% contrast)))
+    data.frame(delta = delta, delta.se = se, delta.t.stat = delta / se,
+               tier = tier_label, mu = sum(shares * b[hidden]),
+               n = nrow(data), num.groups = length(unique(data$employer)))
 }
 
+get_outcome <- function(data, params) {
+    eligible <- subset(data, eval(parse(text = params$restrictions)))
+    results <- list(arm_average(eligible, params$outcome, "Pooled"))
+    for (tier in levels(data$tier)) {
+        results[[tier]] <- arm_average(eligible[eligible$tier == tier, ], params$outcome, tier)
+    }
+    transform(bind_rows(results), outcome = params$label)
+}
 
-df.effects <- data.frame()
-
-# All 
-df.combo <- do.call("rbind", lapply(to.estimate, function(x) GetOutcome(df.all, x)))
-outcomes <- lapply(to.estimate, function(x) x$label) %>% unlist %>% as.vector
-df.combo$outcome <- with(df.combo, factor(outcome, levels = outcomes))
-saveRDS(df.combo, "../computed_objects/trt_effects.rds")
-
-df.effects <- rbind(df.effects, df.combo %>% mutate(sample = "All arms; All openings"))
-
-## All - first 
-df.all.first <- df.all %>% filter(is.first.opening)
-df.combo <- do.call("rbind", lapply(to.estimate, function(x) GetOutcome(df.all.first, x)))
-outcomes <- lapply(to.estimate, function(x) x$label) %>% unlist %>% as.vector
-df.combo$outcome <- with(df.combo, factor(outcome, levels = outcomes))
-saveRDS(df.combo, "../computed_objects/trt_effects_all_first.rds")
-
-df.effects <- rbind(df.effects, df.combo %>% mutate(sample = "All arms; First openings"))
-
-## Ambiguous
-df.ambiguous <- subset(df.openings,
-                         is.first.opening &
-                         (G4 | G5 | G6)
-                         & !bad
-                         & visibility != "private"
-                         & num_applications > 1)
-
-df.combo <- do.call("rbind", lapply(to.estimate, function(x) GetOutcome(df.ambiguous, x)))
-outcomes <- lapply(to.estimate, function(x) x$label) %>% unlist %>% as.vector
-df.combo$outcome <- with(df.combo, factor(outcome, levels = outcomes))
-saveRDS(df.combo, "../computed_objects/trt_effects_ambiguous.rds")
-
-df.effects <- rbind(df.effects, df.combo %>% mutate(sample = "Ambiguous; First openings"))
-
-## Explicit
-df.ambiguous <- subset(df.openings,
-                         is.first.opening &
-                         (G2 | G3)
-                         & !bad
-                         & visibility != "private"
-                         & num_applications > 1)
-
-df.combo <- do.call("rbind", lapply(to.estimate, function(x) GetOutcome(df.ambiguous, x)))
-outcomes <- lapply(to.estimate, function(x) x$label) %>% unlist %>% as.vector
-df.combo$outcome <- with(df.combo, factor(outcome, levels = outcomes))
-
-saveRDS(df.combo, "../computed_objects/trt_effects_explicit.rds")
-
-df.effects <- rbind(df.effects, df.combo %>% mutate(sample = "Explicit; First openings"))
-
-saveRDS(df.effects, "../computed_objects/trt_effects_robust.rds")
-
-
-
+first <- filter(df.all, is.first.opening)
+samples <- list("All arms; All openings" = df.all, "All arms; First openings" = first,
+                "Ambiguous; First openings" = filter(first, arm == "Ambiguous"),
+                "Explicit; First openings" = filter(first, arm == "Explicit"))
+files <- c("trt_effects", "trt_effects_all_first", "trt_effects_ambiguous", "trt_effects_explicit")
+outcomes <- vapply(to.estimate, function(x) x$label, character(1))
+results <- list()
+for (i in seq_along(samples)) {
+    estimates <- bind_rows(lapply(to.estimate, function(x) get_outcome(samples[[i]], x)))
+    estimates$outcome <- factor(estimates$outcome, levels = outcomes)
+    saveRDS(estimates, file.path("../computed_objects", paste0(files[i], ".rds")))
+    results[[i]] <- transform(estimates, sample = names(samples)[i])
+}
+saveRDS(bind_rows(results), "../computed_objects/trt_effects_robust.rds")

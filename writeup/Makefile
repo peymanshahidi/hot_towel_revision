@@ -7,8 +7,8 @@ ts := $(shell /bin/date "+%Y-%m-%d---%H-%M-%S")
 params =
 # DONE 
 params += params_exp_details.tex
-params_exp_details.tex: ../analysis/params_exp_details.R
-	cd ../analysis && ./params_exp_details.R
+params_exp_details.tex: ../analysis/params_exp_details.R ../etl/transformed/openings.rds
+	cd ../analysis && Rscript params_exp_details.R
 # DONE 
 params += params_chi_square.tex
 params_chi_square.tex: ../analysis/params_chi_square.R
@@ -36,8 +36,8 @@ params_bidding_effect.tex: ../analysis/bidding_effect.R
 
 # DONE 
 params += params_app_counts.tex
-params_app_counts.tex: ../analysis/app_counts.R
-	cd ../analysis && ./app_counts.R 
+params_app_counts.tex: ../analysis/app_counts.R ../etl/transformed/openings.rds
+	cd ../analysis && Rscript app_counts.R
 
 # DONE 
 params += params_worker_targeted_apps.tex
@@ -51,8 +51,8 @@ params_condition_on_pool_size.tex: ../analysis/condition_on_pool_size.R
 
 # DONE 
 params += params_trt_effects.tex
-params_trt_effects.tex: ../analysis/trt_effects.R
-	cd ../analysis && ./trt_effects.R
+params_trt_effects.tex: plots/trt_effects.pdf
+	@test -f $@ || (cd ../analysis && Rscript trt_effects.R)
 
 
 ../analysis/HotTowelR_installed.txt: ../analysis/HotTowelR/R/*R ../analysis/HotTowelR/DESCRIPTION
@@ -89,7 +89,7 @@ tables/bidding_effect.tex: ../analysis/bidding_effect.R
 # DONE 
 tables += ./tables/app_counts.tex
 ./tables/app_counts.tex: ../analysis/app_counts.R
-	cd ../analysis && ./app_counts.R
+	cd ../analysis && Rscript app_counts.R
 
 # DONE 
 tables += ./tables/condition_on_pool_size.tex
@@ -190,15 +190,15 @@ plots/compare_outcomes_controlled.pdf: ../analysis/plot_compare_outcomes_control
 
 plots += plots/trt_effects_robust.pdf
 plots/trt_effects_robust.pdf: ../analysis/trt_effects_robust.R ../computed_objects/trt_effects_robust.rds
-	cd ../analysis && ./trt_effects_robust.R
+	cd ../analysis && Rscript trt_effects_robust.R
 
 plots += plots/bidding_effect.pdf
 plots/bidding_effect.pdf: ../analysis/plot_bidding_effect.R
 	cd ../analysis && ./plot_bidding_effect.R
 
 plots += plots/app_counts.pdf
-plots/app_counts.pdf: ../analysis/plot_app_counts.R
-	cd ../analysis && ./plot_app_counts.R
+plots/app_counts.pdf: ../analysis/plot_app_counts.R ../etl/transformed/openings.rds
+	cd ../analysis && Rscript plot_app_counts.R
 
 plots += plots/experience_sorting_by_cat.pdf
 plots/experience_sorting_by_cat.pdf: ../analysis/plot_experience_sorting_by_cat.R
@@ -219,12 +219,12 @@ plots/signal_effects_wage_bidding.pdf: ../analysis/signal_effects_wage_bidding.R
 
 plots += plots/trt_effects.pdf
 plots/trt_effects.pdf: ../analysis/trt_effects.R ../computed_objects/trt_effects.rds
-	cd ../analysis && ./trt_effects.R
+	cd ../analysis && Rscript trt_effects.R
 
 
 plots += plots/trt_effects_feedback.pdf
 plots/trt_effects_feedback.pdf: ../analysis/trt_effects_feedback.R ../computed_objects/trt_effects.rds
-	cd ../analysis && ./trt_effects_feedback.R
+	cd ../analysis && Rscript trt_effects_feedback.R
 
 
 ../computed_objects/compensating_differential_argument.rds: ../analysis/compensating_differential_argument.R
@@ -248,11 +248,11 @@ plots/trt_effects_feedback.pdf: ../analysis/trt_effects_feedback.R ../computed_o
 	cd ../analysis && Rscript co_compare_experience.R
 
 
-../computed_objects/trt_effects.rds: ../analysis/co_trt_effects.R
-	cd ../analysis && ./co_trt_effects.R 
+../computed_objects/trt_effects.rds: ../analysis/co_trt_effects.R ../etl/transformed/openings.rds
+	cd ../analysis && Rscript co_trt_effects.R
 
-../computed_objects/trt_effects_robust.rds: ../analysis/co_trt_effects.R
-	cd ../analysis && ./co_trt_effects.R 
+../computed_objects/trt_effects_robust.rds: ../computed_objects/trt_effects.rds
+	@test -f $@ || (cd ../analysis && Rscript co_trt_effects.R)
 
 plots += plots/tiers_over_time.pdf
 plots/tiers_over_time.pdf: ../analysis/tiers_over_time.R

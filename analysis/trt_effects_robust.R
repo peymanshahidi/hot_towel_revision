@@ -26,9 +26,11 @@ g <- ggplot(data = df.combo, aes(x = tier, y = delta, shape = Sample, colour = S
     geom_point(position = pd) + 
     facet_wrap(~outcome, ncol = 3, scale = "free_y")  +
     geom_path(aes(group = interaction(tier.estimate, sample)), position = pd) + 
-    geom_errorbar(aes(ymin = delta - 2*delta.se,
-                      ymax = delta + 2*delta.se),
+    geom_errorbar(aes(ymin = delta - 1.96*delta.se,
+                      ymax = delta + 1.96*delta.se),
                    width = 0, height = 0, position = pd) +
+    scale_x_discrete(labels = c("Pooled" = "All tiers", "Low Tier" = "Low Tier",
+                                "Medium Tier" = "Medium Tier", "High Tier" = "High Tier")) +
     theme_bw() +
     geom_hline(yintercept = 0, colour = "red", linetype = "dashed") +
     ylab("Effect of preference revelation (ShownPref = 1)") + xlab("") +
