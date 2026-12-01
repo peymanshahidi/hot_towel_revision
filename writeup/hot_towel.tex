@@ -809,23 +809,16 @@ For this analysis, we use the two-cell ambiguous arm of the experiment.
 Recall that in the ambiguous arm, the tier was chosen \emph{ex ante} by the employer, without knowing whether it would be revealed to job-seekers.
 As such, differences in the applicant pool composition are causally attributable to revelation.
 
-To measure changes in the applicant pool composition, we estimate the \emph{application level} regression 
-\begin{align} \label{eq:app_reg}
- \log y_{ij} = \sum_k \beta^s_k \cdot \textsc{Tier}_{kj} + \epsilon_j \big| s = \textsc{ShownPref}_{j}, 
-\end{align}
-where $y_{ij}$ is some outcome of interest for worker $i$ applying to job opening $j$, $\textsc{Tier}_{kj}$ is an indicator for whether employer $j$ selected signal tier $k$ and $\textsc{ShownPref}_j$ is an indicator for the treatment status of employer $j$. 
-We estimate this model separately for $\textsc{ShownPref} = 1$ and ${\textsc{ShownPref} = 0}$, giving coefficients $\beta^1_k$ and $\beta^0_k$ for these two samples, respectively.
-In both regressions,  we use weighted least squares, weighting each observation by the inverse of the total number of applicants to the associated job opening.
-This weighting ensures that all job openings count equally towards the point estimate. 
-We cluster standard errors by job opening. Each employer contributes one opening to this sample, and all applications to that opening share the employer's treatment assignment.
+We use one observation per opening to measure sorting. For each eligible application $i$ to opening $j$, let $y_{ij}$ be the applicant's cumulative prior earnings at the time of application. We average over all $n_j$ eligible application records to obtain the opening's mean log prior earnings:
+\begin{equation} \label{eq:app_reg}
+  \bar{\ell}_j = \frac{1}{n_j}\sum_{i=1}^{n_j}\log y_{ij}.
+\end{equation}
+The applicant sample includes applications with an hourly bid above one cent, prior earnings above one cent, and more than 0.01 prior hours. Each employer contributes its first opening, provided it received at least one eligible application. A worker who applies twice to the same opening contributes both records. Averaging first within each worker--opening pair changes each applicant-tier estimate by less than 0.1 log points on the $100\times\log$ scale.
 
-The collection of point estimates of $\beta^s_k$ from (\ref{eq:app_reg}) are plotted in Figure~\ref{fig:compare_experience}, illustrating the sorting of job-seekers with and without access to the message.
-The left panel of Figure~\ref{fig:compare_experience} plots both sets of $\hat{\beta}^s_k$ coefficients from (\ref{eq:app_reg}) where the outcome is the applicant's log total prior earnings at the time of application.
-Workers with no experience at the time of application are dropped from the sample. 
-For each of the three tiers, the difference between the two coefficients for the two regressions i.e., $\hat{\beta}_k^1 - \hat{\beta}^0_k$, is labeled, with the standard errors reported below the point estimate.\footnote{
-  Each opening appears under one revelation status, so the opening-clustered variance of the difference is the sum of the two estimated variances. Workers can apply to multiple openings under either status. As a check, we estimate the tier-specific revelation effects on applicant prior earnings in a single regression and cluster by both opening and worker. In low, medium, and high tiers, respectively, the standard errors are 0.040, 0.024, and 0.040 log points, compared with 0.039, 0.023, and 0.040 when clustering by opening alone.
-}
-This difference is the effect of message revelation on applicant pool composition.
+Within tier $k$, let $\hat{\beta}_k^1$ be the average of $\bar{\ell}_j$ across openings whose preference was shown and $\hat{\beta}_k^0$ the corresponding average across openings whose preference was hidden. Every opening counts equally, regardless of how many applications it received. The difference $\hat{\beta}_k^1-\hat{\beta}_k^0$ measures how revelation changed the composition of the average opening's applicant pool. We use a two-sample Welch interval for this difference, allowing the variance across openings to differ by revelation status.\footnote{Workers can apply to multiple openings. As a check, we estimated the same contrasts using application-level regressions weighted by $1/n_j$, clustering by opening and worker. The standard errors for low, medium, and high tiers were 0.040, 0.024, and 0.040 log points, respectively, compared with 0.039, 0.023, and 0.040 using opening means.}
+
+The left panel of Figure~\ref{fig:compare_experience} plots the means for openings with preferences hidden and shown. The label between each pair gives the difference and its standard error.
+
 
 \begin{figure}[h!]
 \centering
@@ -836,9 +829,7 @@ This difference is the effect of message revelation on applicant pool compositio
 \begin{minipage}{1.0 \linewidth}
 \begin{footnotesize}
 \begin{singlespace}
-  \emph{Notes:} This figure plots coefficients from estimates of (\ref{eq:app_reg}).
-  The outcome in both panels is the applicant's cumulative prior hourly earnings at the time of application.
-  The sample in the left panel is all applicants in the ambiguous arm of the experiment, whereas in the right panel, the sample is hired workers in the ambiguous arm. 
+  \emph{Notes:} Each point averages opening-level means of log cumulative prior earnings in the ambiguous arm. The left panel uses eligible applications and the right panel uses eligible hires. Each opening receives equal weight within its tier and revelation status.
     \signaldef{}.
     \ambigdef{}. 
     The error bars indicate the 95\% confidence interval for the conditional mean.
@@ -852,7 +843,7 @@ High tier employers get more experienced applicants and low tier employers get l
 This is unsurprising, but note that this pattern is not a prediction of the model in Section~\ref{sec:theory}, which abstracts from baseline sorting by assuming workers approach firms at random.
 We adopt this simplification deliberately: the model is designed to study how revelation \emph{changes} the applicant pool (that is, the difference $\hat{\beta}^1_k - \hat{\beta}^0_k$ within each tier), not to explain the baseline levels $\hat{\beta}^0_k$ that would arise in the message's absence.
 
-If we look at the $\textsc{ShownPref} = 1$ coefficients, $\hat{\beta}^1_k$, we can see that revelation increases sorting in the expected directions according to Proposition~\ref{comparison1}: revealing the message increases applicant quality, proxied by prior earnings~\citep{pallais2010inefficient}, at firms in the high tier and decreases it for those selecting the low tier.
+The point estimates for applicant quality, proxied by prior earnings~\citep{pallais2010inefficient}, have the signs predicted by Proposition~\ref{comparison1}.
 Relative to openings where preferences were hidden, applicants' cumulative prior earnings were \EffectEarningsExperienceHighTierRegression{}\% higher in the high tier and \EffectEarningsExperienceMedTierRegression{}\% higher in the medium tier. The 95\% confidence interval for the high-tier estimate includes zero.
 The largest change was in the low tier, where applicants' prior earnings were \EffectEarningsExperienceLowTierRegression{}\% lower when preferences were revealed.
 
@@ -870,11 +861,7 @@ We have studied the application and bidding behavior of workers, but the final h
 In the model, changes in the application pool composition are passed through into hires.
 However, in the experiment, it is possible that employer selection could ``undo'' any changes in the applicant pool composition. 
 
-To test whether revelation affects the characteristics of hired workers, we estimate (\ref{eq:app_reg}), but with the sample restricted to hired workers.
-Now we return to the right panel of Figure~\ref{fig:compare_experience}, which showed how the composition of the applicant pool changed with revelation.
-In this panel, labeled ``Outcome: Hired worker prior earnings''  the outcome is still the job-seeker's log cumulative earnings at the time of application, but the sample is restricted to hired applicants.\footnote{
-As before, standard errors are clustered at the level of the job opening.
-Observations are weighted by the inverse of the number of workers who were hired for that opening, so as to count all job openings equally (though the vast majority of employers hired only one).}
+The right panel of Figure~\ref{fig:compare_experience} repeats the comparison for hires. For each opening with at least one eligible hire, we average log prior earnings over all eligible hires, then give each opening equal weight. Here the hourly bid and prior earnings must each exceed 25 cents, and prior hours must exceed 0.25. Earnings are measured at the time of application in both panels.
 Note that we are not considering whether revelation affected the probability a match was formed; we will return to this question later, but to preview results, there is no strong evidence of a change in match formation probability. 
 
 In the right panel of Figure~\ref{fig:compare_experience}, we can see that although there is the same separation between the tiers when preferences are not shown, hired workers are, compared to applicants, systematically more experienced.
@@ -941,7 +928,7 @@ However, the most likely interpretation of the data is that revelation of the me
 We now explore how message revelation affected the wage bidding of applicants.
 Theoretically, part 3 of Proposition \ref{comparison1} establishes that message revelation increases wage bids relative to what workers would usually bid without message revelation at high type firms, and the opposite at low type firms. 
 
-Empirically we first estimate (\ref{eq:app_reg}) but with the log wage bid as the outcome.
+For wage bids, we compute the same equal-opening-weighted means by tier and revelation status using application-level regressions. Each application receives weight equal to the inverse of the number of eligible applications to its opening, and we cluster standard errors by worker.
 In the first panel from the left of Figure~\ref{fig:compare_wb_to_pr} (labeled ``Outcome: Applicant wage bid''), we see the same pattern of separation in wage bids that we observed with applicant prior experience, even with $\textsc{ShownPref} = 0$:
 high type firms get higher bids and low type firms get lower bids. 
 And as before, revelation of the tier intensified the effect:
@@ -956,7 +943,7 @@ revelation caused wage bids to be \EffectWageBidAppHighTierRegression{}\% higher
 \begin{minipage}{1.0 \linewidth}
 \begin{footnotesize}
 \begin{singlespace}
-  \emph{Notes:} This figure plots predictions from estimates of (\ref{eq:app_reg}), using the wage bid and profile rate as the outcomes.
+  \emph{Notes:} This figure plots equal-opening-weighted means of log wage bids and log profile rates by tier and revelation status.
   \signaldef{}.
   \shownprefdef{}.
   The sample is restricted to the ambiguous arm of the experiment.

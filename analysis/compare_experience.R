@@ -65,8 +65,8 @@ g <- ggplot(data = df.results,
                 )) +
     geom_point() + 
     geom_errorbar(aes(
-        ymin = estimate - 2*std.error,
-        ymax = estimate + 2*std.error
+        ymin = estimate - margin,
+        ymax = estimate + margin
     ), width = 0.1) +
                                         #facet_grid(new.term ~ outcome, scale = "free_y", space = "free") +
     facet_wrap(~outcome, ncol = 4) + 

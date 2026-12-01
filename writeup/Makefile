@@ -241,11 +241,11 @@ plots/trt_effects_feedback.pdf: ../analysis/trt_effects_feedback.R ../computed_o
 	cd ../analysis && ./co_compare_wb_to_pr.R
 
 
-../computed_objects/compare_experience_hired.rds: ../analysis/co_compare_experience_hired.R
-	cd ../analysis && ./co_compare_experience_hired.R
+../computed_objects/compare_experience_hired.rds: ../analysis/co_compare_experience_hired.R ../analysis/opening_experience.R ../etl/transformed/small_applications.rds
+	cd ../analysis && Rscript co_compare_experience_hired.R
 
-../computed_objects/compare_experience.rds: ../analysis/co_compare_experience.R
-	cd ../analysis && ./co_compare_experience.R
+../computed_objects/compare_experience.rds: ../analysis/co_compare_experience.R ../analysis/opening_experience.R ../etl/transformed/small_applications.rds
+	cd ../analysis && Rscript co_compare_experience.R
 
 
 ../computed_objects/trt_effects.rds: ../analysis/co_trt_effects.R
@@ -260,7 +260,7 @@ plots/tiers_over_time.pdf: ../analysis/tiers_over_time.R
 
 plots += plots/compare_experience.pdf
 plots/compare_experience.pdf: ../analysis/compare_experience.R ../computed_objects/compare_experience.rds ../computed_objects/compare_experience_hired.rds
-	cd ../analysis && ./compare_experience.R 
+	cd ../analysis && Rscript compare_experience.R
 
 plots += plots/compare_wb_to_pr.pdf
 plots/compare_wb_to_pr.pdf: ../analysis/compare_wb_to_pr.R ../computed_objects/compare_wb_to_pr.rds ../computed_objects/compare_wb_to_pr_hired.rds
