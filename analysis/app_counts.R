@@ -53,6 +53,13 @@ addParam("\\AppCountsRevealedAmbig",
          extract.effect %>% abs()
          )
 
+# First openings are distinct employers in each arm.
+term <- "contractor.shownTRUE"
+arm.gap <- coef(m.apps.ambig.1)[[term]] - coef(m.apps.explicit)[[term]]
+gap.var <- vcov(m.apps.ambig.1, type = "robust")[term, term] +
+    vcov(m.apps.explicit, type = "robust")[term, term]
+addParam("\\AppCountsArmGapP", sprintf("%.3f", 2 * pnorm(-abs(arm.gap) / sqrt(gap.var))))
+
 m.apps.ambig.3 <- felm(log(num_applications) ~ contractor.shown * tier | 0 | 0 | 0,
                        data = df.ambiguous %>% filter(num_applications  > 0))
 #m.apps.ambig.3 <- felm(log(num_applications) ~ contractor.shown * tier | 0 | 0 | 0, data = df.explicit)

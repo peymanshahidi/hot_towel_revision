@@ -31,11 +31,16 @@ addParam("\\TotalSampleSize",
          formatC(big.mar = ",")
          )
 
-addParam("\\TotalFilledSampleSize",
+addParam("\\ContractSampleSize",
          df.combo %>% filter(outcome == "Log wage of hired worker") %>%
          filter(tier == "Pooled") %$% n %>%
          formatC(big.mar = ",")
          )
+
+hire <- filter(df.combo, outcome == "Any hires?", tier == "Pooled")
+addParam("\\HireEffectPP", sprintf("%.2f", 100 * hire$delta))
+addParam("\\HireLowerPP", sprintf("%.2f", 100 * (hire$delta - 1.96 * hire$delta.se)))
+addParam("\\HireUpperPP", sprintf("%.2f", 100 * (hire$delta + 1.96 * hire$delta.se)))
 
 addParam("\\NumAppsEffectHigh",
          df.combo %>% filter(outcome == "Log num. applications") %>%
@@ -105,9 +110,11 @@ df.combo$sample.size <- with(df.combo, ifelse(tier == "Pooled", paste0("n=", for
 g <- ggplot(data = df.combo, aes(x = delta, y = tier)) +
     geom_point(aes(size = n)) +
     geom_path(aes(group = tier.estimate), colour = "grey") + 
-    geom_errorbarh(aes(xmin = delta - 2*delta.se,
-                       xmax = delta + 2*delta.se),
+    geom_errorbarh(aes(xmin = delta - 1.96*delta.se,
+                       xmax = delta + 1.96*delta.se),
                    width = 0, height = 0) +
+    scale_y_discrete(labels = c("Pooled" = "All tiers", "Low Tier" = "Low Tier",
+                                "Medium Tier" = "Medium Tier", "High Tier" = "High Tier")) +
     theme_bw() +
     facet_wrap(~outcome, ncol = 1) + 
     geom_vline(xintercept = 0, colour = "red", linetype = "dashed") +

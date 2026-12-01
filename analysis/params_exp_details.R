@@ -9,14 +9,15 @@ addParam <- JJHmisc::genParamAdder("../writeup/params_exp_details.tex")
 
 
 df.openings.all <- readRDS("../etl/transformed/openings.rds") %>%
-    filter( !bad
+    filter((test_cell_id %in% 399:405)
+           & !bad
            & visibility != "private"
            & num_applications > 0)
 
-df.openings <- df.openings.all %>% filter(is.first.opening)
+disclosure <- filter(df.openings.all, G2 | G3 | G4 | G5 | G6)
+df.openings <- filter(disclosure, is.first.opening)
 
 allocations <- df.openings %>%
-    filter(group != "G1: P/Q Choice Optional") %>%
     with(., table(ambigious.arm, contractor.shown)/nrow(.)) %>% multiply_by(100) %>% round(1)
 
 addParam("\\AmbigShown", allocations[[2, 2]])
@@ -25,7 +26,6 @@ addParam("\\ExpShown", allocations[[1, 2]])
 addParam("\\ExpNotShown", allocations[[1, 1]])
 
 allocations <- df.openings %>%
-    filter(group != "G1: P/Q Choice Optional") %>%
     with(., table(ambigious.arm, contractor.shown)) 
 
 addParam("\\AmbigShownN", allocations[[2, 2]] %>% formatC(big.mark = ","))
@@ -43,4 +43,7 @@ addParam("\\expStart", date.start)
 
 df.openings %>% nrow %>% formatC(big.mark = ",") %>% addParam("\\totalOpeningCount", .)
 
-df.openings.all %>% nrow %>% formatC(big.mark = ",") %>% addParam("\\totalOpeningCountMultiple", .)
+disclosure %>% nrow %>% formatC(big.mark = ",") %>% addParam("\\totalOpeningCountMultiple", .)
+
+
+addParam("\\TotalFilledSampleSize", formatC(sum(df.openings.all$num_hires > 0), big.mark = ","))
