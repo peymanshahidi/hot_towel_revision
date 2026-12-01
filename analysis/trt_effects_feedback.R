@@ -36,5 +36,5 @@ g <- ggplot(data = df.combo, aes(x = delta, y = tier)) +
     geom_text(aes(x = 0.125, y = tier, label = sample.size), size = 2) +
     expand_limits(x = 0.15)
 
-writeImage(g, "trt_effects_feedback", path = "../writeup/plots/", width = 5, height = 3)
+writeImage(g, "trt_effects_feedback", path = "../writeup/plots/", width = 5, height = 3, svg.include = TRUE)
 

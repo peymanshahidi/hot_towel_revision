@@ -35,5 +35,5 @@ g <- ggplot(data = df.combo, aes(x = tier, y = delta, shape = Sample, colour = S
     theme(legend.position = "top",
           axis.text.x = element_text(angle = 30, hjust = 1))     
 
-JJHmisc::writeImage(g, "trt_effects_robust", path = "../writeup/plots/", width = 8, height = 8)
+JJHmisc::writeImage(g, "trt_effects_robust", path = "../writeup/plots/", width = 8, height = 8, svg.include = TRUE)
 

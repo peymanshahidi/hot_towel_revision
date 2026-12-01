@@ -24,7 +24,7 @@ addParam("\\EffectProfileRateAppMedTierRegression",
 addParam("\\EffectProfileRateAppLowTierRegression",
          df.results.1 %>% filter(term == "tierLow Tier") %>% filter(outcome == "Outcome:\nApplicant\nprofile rate") %>%
          filter(model == "ShownPref = 1") %$% 
-         effect %>% extract.effect 
+         effect %>% extract.effect %>% abs()
          )
 
 
@@ -43,7 +43,7 @@ addParam("\\EffectWageBidAppMedTierRegression",
 addParam("\\EffectWageBidAppLowTierRegression",
          df.results.1 %>% filter(term == "tierLow Tier") %>% filter(outcome == "Outcome:\nApplicant\nwage bid") %>%
          filter(model == "ShownPref = 1") %$% 
-         effect %>% extract.effect 
+         effect %>% extract.effect %>% abs()
          )
 
 
@@ -56,7 +56,7 @@ addParam("\\EffectWageBidAppHighTierHiredRegression",
 addParam("\\EffectWageBidAppLowTierHiredRegression",
          df.results.2 %>% filter(term == "tierLow Tier") %>% filter(outcome == "Outcome:\nHired worker\nwage bid") %>%
          filter(model == "ShownPref = 1") %$% 
-         effect %>% extract.effect 
+         effect %>% extract.effect %>% abs()
          )
 
 ## df.results <- rbind(df.results.1, df.results.2) %>% ungroup %>%

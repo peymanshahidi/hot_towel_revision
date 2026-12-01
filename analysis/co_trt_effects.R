@@ -62,8 +62,8 @@ GetOutcome <- function(df, params){
                      data = df.est)
     pooled.n <- df.est %>% nrow
     num.groups <- df.est %$% employer %>% unique %>% length
-    delta.pooled <- coef(m.pooled)[2]
-    se.pooled <- sqrt(diag(vcov(m)))[2]
+    delta.pooled <- coef(m.pooled)[["contractor.shownTRUE"]]
+    se.pooled <- sqrt(vcov(m.pooled)["contractor.shownTRUE", "contractor.shownTRUE"])
     t.stat.pooled <- delta.pooled / se.pooled 
     delta <- coef(m)[4:6]
     delta.se = sqrt(diag(vcov(m)))[4:6]

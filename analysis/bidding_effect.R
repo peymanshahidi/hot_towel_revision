@@ -33,7 +33,7 @@ addParam("\\BidIncreaseHighWorkerFE", m.bidding %>% coef
 
 addParam("\\BidChangeLowRevealedWorkerFE",
         m.bidding %>% coef %>% .[["contractor.shownTRUE"]]
-         %>%  extract.effect)
+         %>%  extract.effect %>% abs())
 
 addParam("\\BidChangeHighRevealedWorkerFE",
          (m.bidding %>% coef

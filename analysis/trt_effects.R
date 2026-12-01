@@ -40,20 +40,20 @@ addParam("\\TotalFilledSampleSize",
 addParam("\\NumAppsEffectHigh",
          df.combo %>% filter(outcome == "Log num. applications") %>%
          filter(tier == "High Tier") %$% delta %>%
-         format.effect
+         format.effect %>% abs()
          )
 
 addParam("\\NumAppsEffectLow",
          df.combo %>% filter(outcome == "Log num. applications") %>%
          filter(tier == "Low Tier") %$% delta %>%
-         format.effect
+         format.effect %>% abs()
          )
 
 
 addParam("\\WageEffectLow",
          df.combo %>% filter(outcome == "Log wage of hired worker") %>%
          filter(tier == "Low Tier") %$% delta %>%
-         format.effect
+         format.effect %>% abs()
          )
 
 
@@ -121,5 +121,5 @@ g <- ggplot(data = df.combo, aes(x = delta, y = tier)) +
     expand_limits(x = 0.15)
     
 
-JJHmisc::writeImage(g, "trt_effects", path = "../writeup/plots/", width = 5, height = 5)
+JJHmisc::writeImage(g, "trt_effects", path = "../writeup/plots/", width = 5, height = 5, svg.include = TRUE)
 
