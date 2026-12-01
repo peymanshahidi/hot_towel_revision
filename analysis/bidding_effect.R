@@ -13,7 +13,7 @@ df.apps.raw <- readRDS("../etl/transformed/small_applications.rds") %>%
 df.apps <- df.apps.raw %>% filter(hr_charge_rate > 0.25) %>%
     filter(hourly_rate_snap > 0.25)
 
-m.bidding <- felm(log(hr_charge_rate) ~ contractor.shown * tier | contractor | 0 | contractor, 
+m.bidding <- felm(log(hr_charge_rate) ~ contractor.shown * tier | contractor | 0 | contractor + economic_opening,
                   data = df.apps)
 
 addParam <- JJHmisc::genParamAdder("../writeup/params_bidding_effect.tex")
@@ -31,25 +31,22 @@ addParam("\\BidIncreaseHighWorkerFE", m.bidding %>% coef
          %>%  extract.effect)
 
 
-addParam("\\BidChangeLowRevealedWorkerFE",
-        m.bidding %>% coef %>% .[["contractor.shownTRUE"]]
-         %>%  extract.effect %>% abs())
+# A high-tier disclosure contrast includes the main effect and the interaction.
+write_bid_effect <- function(terms, magnitude_name, interval_name) {
+    b <- sum(coef(m.bidding)[terms])
+    se <- sqrt(sum(vcov(m.bidding)[terms, terms, drop = FALSE]))
+    bounds <- 100 * (b + c(-1, 1) * qnorm(.975) * se)
+    addParam(magnitude_name, sprintf("%.1f", abs(100 * b)))
+    addParam(interval_name, sprintf("%.1f, %.1f", bounds[1], bounds[2]))
+}
+write_bid_effect("contractor.shownTRUE", "\\BidChangeLowRevealedWorkerFE", "\\BidLowInterval")
+write_bid_effect(c("contractor.shownTRUE", "contractor.shownTRUE:tierHigh Tier"),
+                 "\\BidChangeHighRevealedWorkerFE", "\\BidHighInterval")
 
-addParam("\\BidChangeHighRevealedWorkerFE",
-         (m.bidding %>% coef
-         %>% .[["contractor.shownTRUE"]]
-         %>%  extract.effect) +
-         (m.bidding %>% coef
-         %>% .[["contractor.shownTRUE:tierHigh Tier"]]
-         %>%  extract.effect
-         )
-         )
-    
-
-m.pr <- felm(lhourly_rate_snap ~ contractor.shown * tier | contractor | 0 | contractor, 
+m.pr <- felm(lhourly_rate_snap ~ contractor.shown * tier | contractor | 0 | contractor + economic_opening,
                         data = df.apps %>% filter(hourly_rate_snap > 0.25))
 
-m.hours <- felm(log(prior_hours) ~ contractor.shown * tier | contractor | 0 | contractor, 
+m.hours <- felm(log(prior_hours) ~ contractor.shown * tier | contractor | 0 | contractor + economic_opening,
                         data = df.apps %>% filter(prior_hours >= 0.25))
 
 
@@ -61,7 +58,7 @@ covariate.labels <- c("\\textsc{ShownPref}",
 
 out.file <- "../writeup/tables/bidding_effect.tex"
 sink(file = "/dev/null")
-s <- stargazer(m.bidding, m.pr, m.hours,  
+s <- stargazer(m.bidding, m.pr, m.hours, header = FALSE,
                title = paste("Worker wage bid, profile rate and experience at time of application, by employer vertical preference and revelation status"),
                no.space = TRUE,
                font.size = "small", 
@@ -79,9 +76,9 @@ The sample consists of all applications sent to job openings in the ambiguous ar
 %\\signaldef{}.
 %\\ambigdef{}. 
 In each regression, a worker specific fixed effect is included.
-Standard errors are clustered at the level of the individual worker.
+Standard errors are clustered by worker and job opening.
 The dependent variables are the worker's hourly wage bid, profile rate at time of application and past hours-worked at time of application, in Columns~(1), (2) and (3), respectively. 
  \\starlanguage") 
-JJHmisc::AddTableNote(s, out.file, note = NoteWrapper(note, 1))
+JJHmisc::AddTableNote(trimws(s, which = "right"), out.file, note = NoteWrapper(note, 1))
 
 

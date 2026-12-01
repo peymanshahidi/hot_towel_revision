@@ -9,6 +9,13 @@ params =
 params += params_exp_details.tex
 params_exp_details.tex: ../analysis/params_exp_details.R ../etl/transformed/openings.rds
 	cd ../analysis && Rscript params_exp_details.R
+params += params_opening_contrasts.tex
+.PHONY: opening-contrasts
+opening-contrasts: params_opening_contrasts.tex
+
+params_opening_contrasts.tex: ../analysis/opening_contrasts.R ../computed_objects/compare_experience.rds ../computed_objects/compare_experience_hired.rds ../etl/transformed/openings.rds ../etl/transformed/small_applications.rds
+	cd ../analysis && Rscript opening_contrasts.R
+
 # DONE 
 params += params_chi_square.tex
 params_chi_square.tex: ../analysis/params_chi_square.R
@@ -31,8 +38,8 @@ params_signal_effects_experience.tex: ../analysis/signal_effects_experience.R
 
 # DONE 
 params += params_bidding_effect.tex
-params_bidding_effect.tex: ../analysis/bidding_effect.R
-	cd ../analysis && ./bidding_effect.R
+params_bidding_effect.tex: ../analysis/bidding_effect.R ../etl/transformed/small_applications.rds
+	cd ../analysis && Rscript bidding_effect.R
 
 # DONE 
 params += params_app_counts.tex
@@ -90,8 +97,8 @@ tables/balance_big_filled.tex: ../analysis/balance_big_filled.R
 
 # DONE
 tables += ./tables/bidding_effect.tex
-tables/bidding_effect.tex: ../analysis/bidding_effect.R
-	cd ../analysis && ./bidding_effect.R
+tables/bidding_effect.tex: ../analysis/bidding_effect.R ../etl/transformed/small_applications.rds
+	cd ../analysis && Rscript bidding_effect.R
 
 # DONE 
 tables += ./tables/app_counts.tex
@@ -200,8 +207,8 @@ plots/trt_effects_robust.pdf: ../analysis/trt_effects_robust.R ../computed_objec
 	cd ../analysis && Rscript trt_effects_robust.R
 
 plots += plots/bidding_effect.pdf
-plots/bidding_effect.pdf: ../analysis/plot_bidding_effect.R
-	cd ../analysis && ./plot_bidding_effect.R
+plots/bidding_effect.pdf: ../analysis/plot_bidding_effect.R ../etl/transformed/small_applications.rds
+	cd ../analysis && Rscript plot_bidding_effect.R
 
 plots += plots/app_counts.pdf
 plots/app_counts.pdf: ../analysis/plot_app_counts.R ../etl/transformed/openings.rds
