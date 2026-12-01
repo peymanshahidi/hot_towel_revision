@@ -24,7 +24,7 @@ addParam("\\EffectEarningsExperienceMedTierRegression",
 addParam("\\EffectEarningsExperienceLowTierRegression",
          df.results.1 %>% filter(term == "tierLow Tier") %>% filter(outcome == "Outcome:\nApplicant\nprior earnings") %>%
          filter(model == "ShownPref = 1") %$% 
-         effect %>% extract.effect 
+         effect %>% extract.effect %>% abs()
          )
 
 
@@ -34,7 +34,7 @@ df.results.2 <- readRDS("../computed_objects/compare_experience_hired.rds")
 addParam("\\EffectEarningsExperienceLowTierHiredRegression",
          df.results.2 %>% filter(term == "tierLow Tier") %>% filter(outcome == "Outcome:\nHired worker\nprior earnings") %>%
          filter(model == "ShownPref = 1") %$% 
-         effect %>% extract.effect 
+         effect %>% extract.effect %>% abs()
          )
 
 addParam("\\EffectEarningsExperienceHighTierHiredRegression",
@@ -99,5 +99,5 @@ g <- ggplot(data = df.results,
 #+
 #    geom_text(aes(label = paste0("n=",formatC(sample.size, big.mark = ",")), x = model, y = 6.5), size = 3)
 
-JJHmisc::writeImage(g, "compare_experience", path = "../writeup/plots/", width = 5, height = 4.5)
+JJHmisc::writeImage(g, "compare_experience", path = "../writeup/plots/", width = 5, height = 4.5, svg.include = TRUE)
 

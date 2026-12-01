@@ -36,12 +36,6 @@ extract.effect <- . %>%
      multiply_by(100) %>%
          round(1)
 
-addParam("\\AppCountsRevealedExplicit",
-         m.apps.pooled %>% coef %>% .[["contractor.shownTRUE"]] %>%
-         extract.effect
-         )
-
-
 m.apps.explicit <- felm(log(num_applications) ~ contractor.shown | 0 | 0 | 0,
                         data = df.explicit %>% filter(num_applications  > 0))
 m.apps.explicit.bt <- felm(log(num_applications) ~ contractor.shown * tier | 0 | 0 | 0,
@@ -49,9 +43,14 @@ m.apps.explicit.bt <- felm(log(num_applications) ~ contractor.shown * tier | 0 |
 m.apps.ambig.1 <- felm(log(num_applications) ~ contractor.shown | 0 | 0 | 0,
                        data = df.ambiguous %>% filter(num_applications  > 0))
 
+addParam("\\AppCountsRevealedExplicit",
+         m.apps.explicit %>% coef %>% .[["contractor.shownTRUE"]] %>%
+         extract.effect %>% abs()
+         )
+
 addParam("\\AppCountsRevealedAmbig",
          m.apps.ambig.1 %>% coef %>% .[["contractor.shownTRUE"]] %>%
-         extract.effect
+         extract.effect %>% abs()
          )
 
 m.apps.ambig.3 <- felm(log(num_applications) ~ contractor.shown * tier | 0 | 0 | 0,

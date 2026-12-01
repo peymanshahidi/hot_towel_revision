@@ -36,18 +36,9 @@ Prepared: 2026-04-27
 
 ---
 
-## 3. "-Y% decrease" phrasing in the empirical section (R2)
+## 3. Percentage declines in the empirical section (R2) — resolved
 
-**R2's comment:** "Avoid '-Y% decrease' phrasing; use 'Y% decrease.'"
-
-**What we need from John:** The "-Y% decrease" wording shows up because some of the auto-generated LaTeX macros from the R analysis pipeline emit negative numbers, and those flow straight into sentences like "a -12% decrease." Cleanest fix is in the R scripts — wrap the relevant values in `abs()` so the minus sign does not propagate to the paper.
-
-- Can John (or someone on his side) sweep the R scripts that produce the percentage-change macros and apply `abs()` where the surrounding sentence already says "decrease" / "decline"?
-- Alternatively, hand off a list of which macros need fixing and Peyman can patch them.
-
-**Where in the paper:** Various places in the empirical section reporting percentage declines.
-
-**Internal tracking:** GitHub Issue #9 (open, pinged @johnjosephhorton).
+The R scripts now report the magnitude of a decline wherever the prose supplies its direction. The explicit-arm applicant-count estimate was also corrected to 0.6%. See the response tracker for Issue #9.
 
 ---
 
@@ -91,6 +82,6 @@ This item is gated on PK's framing call, but the audit work itself is John's. Wo
 |---|------|-----------------|
 | 1 | Wage bargaining realism | A few sentences for the response letter on how wages are set on the platform |
 | 2 | "The survey" on p.18 | Source name / citation |
-| 3 | "-Y% decrease" macro fix | Either John fixes the R scripts or hands Peyman the macro list |
+| 3 | Percentage declines | Resolved in the R scripts and rebuilt manuscript |
 | 4 | Outside-options / surplus | Yes/no on whether we have the data |
 | 5 | Pooling audit (Fig 1 / Fig 4 / §V.E) | John's read on whether the inconsistency is deliberate; commitment to re-run once PK settles framing |

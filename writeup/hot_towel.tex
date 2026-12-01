@@ -210,7 +210,7 @@ This suggests that even when firms know that their answer is shown to applicants
 
  For jobs that have their selections revealed to workers, the number of applications shifts away from those who selected ``entry level'': relative to counterparts with hidden selection, applications drop by 15\%. The applicants are now less costly because of their low skills, but even a given worker reduces her/his wage demands when s/he sees that the firm selected ``entry level'' relative to her/his bids at similar firms where the information is hidden. This conforms with our basic theory, though the size of the effect might be surprising: Using worker-fixed effects to control for worker quality shows a substantial reduction of 10\% when ``entry level'' is revealed rather than hidden even though firms in either case can obviously use their usual job description to convey any message they like. On the contrary, for firms that select ``experts'' the visibility of this selection increases wage demands relative to bids of the same worker at similar firms where the selection is hidden, increasing wage demands of a given worker by roughly 10\%. So asking for and attracting better workers is partially offset by higher wages for a given worker's skill, while asking for low-skilled workers is rewarded by lower wage demands for a given worker's skill.  
  
- The market seems to perform better when messages are revealed, in the sense that overall hours increase (by nearly 5\%) and total wage payments increase (by 2.5\%). The same amount of new hires is achieved with fewer job applications, indicating that workers are better able to target their search and reduce ``wasted'' applications. And willingness to recommend the platform increases. The fraction of firms that choose each of the answers remains remarkably stable over time, even when the first treatment arm (selection is shown to workers) is rolled out to the whole market. This shows that the market does not unravel in any direction once firms gather experience with this new tool. 
+ Among filled openings, revealing preferences increased hours worked by about \HoursEffectPool{}\%. The estimated increase in the wage bill was \WageBillEffectPool{}\%, though its confidence interval includes zero. We find little change in the probability of hiring. Employers whose preferences were revealed also gave the platform slightly higher recommendation scores on average, though this estimate is imprecise. The fraction of firms that choose each of the answers remains remarkably stable over time, even when the first treatment arm (selection is shown to workers) is rolled out to the whole market. This shows that the market does not unravel in any direction once firms gather experience with this new tool.
 
 Why is the additional cheap talk feature successful in allowing better sorting in the market? Could firms not write whatever they please in the job description? Job descriptions have two downsides: they are messy and hard to read through at a glance, and they lack a clear vocabulary. Firms that require an expert might alternatively say that they value experience, look for high skills, appreciate quality work, or have complex tasks to perform. The lack of a common language that can be easily searched makes it difficult and time consuming to spot the right jobs. Nevertheless, higher ability workers already manage to apply more to firms that desire them, even without the standardized cheap-talk option. But the institutionalized cheap talk feature provides one common vocabulary, and is visible and easily searchable. Sorting improves further, and wage demands adjust accordingly. 
 
@@ -804,7 +804,7 @@ To address this, we use the explicit arm to compare the distribution of tier cho
 
 \subsection{Sorting} \label{sec:results_sorting} %4.2
 
-The first implication of Proposition~\ref{comparison1} in our theory is that applicant ability should increase at high tier job openings and decrease at low tier job openings when messages are revealed. The same should hold for actual hires. We now empirically investigate how message revelation affected applicant pool composition, when prior experience is used as a proxy for experience.
+The first implication of Proposition~\ref{comparison1} in our theory is that applicant ability should increase at high tier job openings and decrease at low tier job openings when messages are revealed. The same should hold for actual hires. We now empirically investigate how message revelation affected applicant pool composition, using applicants' cumulative prior earnings as a proxy for ability.
 For this analysis, we use the two-cell ambiguous arm of the experiment.
 Recall that in the ambiguous arm, the tier was chosen \emph{ex ante} by the employer, without knowing whether it would be revealed to job-seekers.
 As such, differences in the applicant pool composition are causally attributable to revelation.
@@ -817,13 +817,13 @@ where $y_{ij}$ is some outcome of interest for worker $i$ applying to job openin
 We estimate this model separately for $\textsc{ShownPref} = 1$ and ${\textsc{ShownPref} = 0}$, giving coefficients $\beta^1_k$ and $\beta^0_k$ for these two samples, respectively.
 In both regressions,  we use weighted least squares, weighting each observation by the inverse of the total number of applicants to the associated job opening.
 This weighting ensures that all job openings count equally towards the point estimate. 
-We cluster standard errors by the job opening. 
+We cluster standard errors by job opening. Each employer contributes one opening to this sample, and all applications to that opening share the employer's treatment assignment.
 
 The collection of point estimates of $\beta^s_k$ from (\ref{eq:app_reg}) are plotted in Figure~\ref{fig:compare_experience}, illustrating the sorting of job-seekers with and without access to the message.
 The left panel of Figure~\ref{fig:compare_experience} plots both sets of $\hat{\beta}^s_k$ coefficients from (\ref{eq:app_reg}) where the outcome is the applicant's log total prior earnings at the time of application.
 Workers with no experience at the time of application are dropped from the sample. 
 For each of the three tiers, the difference between the two coefficients for the two regressions i.e., $\hat{\beta}_k^1 - \hat{\beta}^0_k$, is labeled, with the standard errors reported below the point estimate.\footnote{
-  The standard error for the difference is calculated directly from the point estimates for the two tiers, without considering the covariance, which should be mechanically zero because of the randomization of $\textsc{ShownPref}$.
+  Each opening appears under one revelation status, so the opening-clustered variance of the difference is the sum of the two estimated variances. Workers can apply to multiple openings under either status. As a check, we estimate the tier-specific revelation effects on applicant prior earnings in a single regression and cluster by both opening and worker. In low, medium, and high tiers, respectively, the standard errors are 0.040, 0.024, and 0.040 log points, compared with 0.039, 0.023, and 0.040 when clustering by opening alone.
 }
 This difference is the effect of message revelation on applicant pool composition.
 
@@ -853,9 +853,8 @@ This is unsurprising, but note that this pattern is not a prediction of the mode
 We adopt this simplification deliberately: the model is designed to study how revelation \emph{changes} the applicant pool (that is, the difference $\hat{\beta}^1_k - \hat{\beta}^0_k$ within each tier), not to explain the baseline levels $\hat{\beta}^0_k$ that would arise in the message's absence.
 
 If we look at the $\textsc{ShownPref} = 1$ coefficients, $\hat{\beta}^1_k$, we can see that revelation increases sorting in the expected directions according to Proposition~\ref{comparison1}: revealing the message increases applicant quality, proxied by prior earnings~\citep{pallais2010inefficient}, at firms in the high tier and decreases it for those selecting the low tier.
-The effects of revelation are substantial. 
-Revealing the employer's vertical preference raised past average hourly earnings by \EffectEarningsExperienceHighTierRegression{}\% in the high tier and \EffectEarningsExperienceMedTierRegression{}\% in the medium tier.
-In the low tier, revelation lowered applicant prior earnings by \EffectEarningsExperienceLowTierRegression{}\%.
+Relative to openings where preferences were hidden, applicants' cumulative prior earnings were \EffectEarningsExperienceHighTierRegression{}\% higher in the high tier and \EffectEarningsExperienceMedTierRegression{}\% higher in the medium tier. The 95\% confidence interval for the high-tier estimate includes zero.
+The largest change was in the low tier, where applicants' prior earnings were \EffectEarningsExperienceLowTierRegression{}\% lower when preferences were revealed.
 
 %% \subsection{Worker sorting alters the composition of applicants, but low-type workers sort less} \label{sec:applicant_pool_quantiles}
 
@@ -883,7 +882,7 @@ For example, in the high tier, the prior cumulative earnings of applicants is ab
 In contrast, for hired workers, prior cumulative earnings are closer to $\exp(8.6) \approx \$5,400$.
 
 Employers that had their message revealed hired workers that were more like the kinds of workers they stated they were interested in. 
-In the low tier, we can see that signal revelation caused hired workers to have \EffectEarningsExperienceLowTierHiredRegression{}\% lower cumulative prior hourly earnings.
+In the low tier, we can see that signal revelation caused hired workers to have \EffectEarningsExperienceLowTierHiredRegression{}\% lower cumulative prior earnings.
 In the other tiers, the effects of revelation are positive and broadly similar in magnitude to what was observed for the change in the applicant pool composition but the point estimates are quite imprecise, due to the much smaller samples when restricted to hires. 
 
 \subsection{Number of Job Applications Per Opening, by Message} %% 4.3
@@ -1120,13 +1119,13 @@ The point estimates are positive and small, but the associated confidence interv
 
 Although the number of matches did not discernibly change, there are several pieces of evidence that the matches themselves changed.
 In the third panel from the top of Figure~\ref{fig:trt_effects}, we can see that revelation in the high tier increased hired worker wages by \mbox{\WageEffectHigh{}\%}, while revelation in the low tier decreases wages by \mbox{\WageEffectLow{}\%}, with little effect on the medium tier.
-The net overall effect, indicated by ``Pooled,'' is slightly negative.
+The pooled point estimate, indicated by ``Pooled,'' is slightly negative.
 However, this does not necessarily imply workers were made worse-off, as we saw that substantially less experienced workers were hired in the low tier (recall Figure~\ref{fig:signal_effects_experience}).
 In Appendix~\ref{online_app:welfare}, we show that on a per-application basis and with worker specific fixed effects, workers had higher application success probabilities and higher expected values (wage bids times success probability), when applying to {$\textsc{ShownPref}=1$} job openings.
 
-In the bottom two panels, we can see that revelation led to more hours-worked and a larger wage bill.
+The bottom two panels report hours worked and the wage bill among filled openings.
 Pooled across tiers, revelation increased hours-worked by \HoursEffectPool{}\%, with increases of \HoursEffectHigh{}\% in the high tier and \HoursEffectLow{}\% in the low tier.  
-Revelation increased the wage bill by \WageBillEffectPool{}\%.
+The estimated increase in the wage bill is \WageBillEffectPool{}\%. Its 95\% confidence interval includes zero.
 Analogous to worker-employer tenure being a measure of match quality in conventional markets, these increases in quantities are suggestive of better matches being formed with revelation. 
 
 \begin{figure}[h!]
@@ -1645,7 +1644,8 @@ Finally, Part 5 is a direct consequence of block-recursivity. The characterizati
 \section{Information Revelation}
 \label{online_app:info_revelation}
 
-\textcolor{red}{Modify after the changes to role of second signal} The comparison in Subsection~\ref{sec:comparing} rests on the property that workers who approach both messages, or both first-signal realizations, behave as if they were choosing among firms at random, so only the boundary abilities that approach each message/signal matter for sorting. This appendix discusses the features underpinning this property and the related content on how much information is revealed to workers. Appendix~\ref{online_app:second_signal} lays out the role of the second signal and the convergence argument that justifies taking $\psi_{2}\to 1$ as a tractable limit; Appendix~\ref{online_app:ic_proof} uses that limit to prove incentive compatibility of the truthful-messaging equilibrium (Proposition~\ref{prop:incentive_compat}); Appendix~\ref{online_app:imprecise_second_signal} discusses why we conceptually view the second signal as imprecise rather than literally precise; and Appendix~\ref{online_app:partially_revealing_eq} shows that the main comparison results extend to partially revealing equilibria.
+% Modify after the changes to role of second signal
+The comparison in Subsection~\ref{sec:comparing} rests on the property that workers who approach both messages, or both first-signal realizations, behave as if they were choosing among firms at random, so only the boundary abilities that approach each message/signal matter for sorting. This appendix discusses the features underpinning this property and the related content on how much information is revealed to workers. Appendix~\ref{online_app:second_signal} lays out the role of the second signal and the convergence argument that justifies taking $\psi_{2}\to 1$ as a tractable limit; Appendix~\ref{online_app:ic_proof} uses that limit to prove incentive compatibility of the truthful-messaging equilibrium (Proposition~\ref{prop:incentive_compat}); Appendix~\ref{online_app:imprecise_second_signal} discusses why we conceptually view the second signal as imprecise rather than literally precise; and Appendix~\ref{online_app:partially_revealing_eq} shows that the main comparison results extend to partially revealing equilibria.
 
 
 \subsection{Role of the Second Signal and Convergence}

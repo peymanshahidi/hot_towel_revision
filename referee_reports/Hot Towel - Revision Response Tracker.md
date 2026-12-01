@@ -602,13 +602,13 @@ Why not simplify the model by assuming the signal is perfectly revealing? With �
 
 - Avoid "-Y% decrease" phrasing; use "Y% decrease."
 
-> 🔴 **OPEN — John Horton to address**
-> 
-> **What we did:** Not yet addressed. The "-Y% decrease" phrasing comes from negative values in the automatically-generated LaTeX macros produced by the R analysis pipeline. The cleanest fix is in the R scripts (wrap the values in abs() so the minus sign does not propagate to the paper). Routed to John.
-> 
-> **Where in the paper:** Various places in the empirical section where percentage declines are reported.
-> 
-> **Internal tracking:** GitHub Issue #9 (open, pinged @johnjosephhorton).
+> ✅ **ADDRESSED**
+>
+> **What we did:** Corrected the R scripts that supply percentages to sentences describing declines. We also corrected the explicit-arm applicant-count figure in the text to use the estimate for that arm.
+>
+> **Where in the paper:** Empirical results on sorting, applicant counts, wage bids, and match outcomes.
+>
+> **Internal tracking:** GitHub Issue #9.
 
 - Typos on p. 28: an extra ")" after the Figure 3 reference; last sentence of the paragraph ends with "due in part to employers consider."
 
