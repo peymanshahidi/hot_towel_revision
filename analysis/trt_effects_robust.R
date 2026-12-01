@@ -19,7 +19,7 @@ df.combo$sample.size <- with(df.combo, ifelse(tier == "Pooled", paste0("n=", for
                                               paste0("n=", formatC(n,big.mark = ","))))
 
 
-df.combo$Sample <- with(df.combo, factor(sample))
+df.combo$Sample <- with(df.combo, factor(sample, levels = unique(sample)))
 
 pd <- position_dodge(0.5)
 g <- ggplot(data = df.combo, aes(x = tier, y = delta, shape = Sample, colour = Sample)) +
@@ -34,6 +34,8 @@ g <- ggplot(data = df.combo, aes(x = tier, y = delta, shape = Sample, colour = S
     theme_bw() +
     geom_hline(yintercept = 0, colour = "red", linetype = "dashed") +
     ylab("Effect of preference revelation (ShownPref = 1)") + xlab("") +
+    guides(colour = guide_legend(nrow = 2, byrow = TRUE),
+           shape = guide_legend(nrow = 2, byrow = TRUE)) +
     theme(legend.position = "top",
           axis.text.x = element_text(angle = 30, hjust = 1))     
 

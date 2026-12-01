@@ -18,9 +18,8 @@ df.openings <- readRDS("../etl/transformed/openings.rds") %>% as.data.frame %>%
         )
 
 df.all <- df.openings %>%
-    filter(G2 | G3 | G4 | G5 | G6, !bad, visibility != "private", num_applications > 0) %>%
-    mutate(arm = ifelse(G2 | G3, "Explicit", "Ambiguous"),
-           shown = as.integer(contractor.shown == TRUE))
+    filter(test_cell_id %in% 399:405, !bad, visibility != "private", num_applications > 0) %>%
+    mutate(shown = as.integer(contractor.shown == TRUE))
 
 to.estimate <- list(
     list(outcome = "log.num.apps", label = "Log num. applications", restrictions = "1==1"),
@@ -57,26 +56,57 @@ arm_average <- function(data, outcome, tier_label) {
                n = nrow(data), num.groups = length(unique(data$employer)))
 }
 
-get_outcome <- function(data, params) {
-    eligible <- subset(data, eval(parse(text = params$restrictions)))
-    results <- list(arm_average(eligible, params$outcome, "Pooled"))
-    for (tier in levels(data$tier)) {
-        results[[tier]] <- arm_average(eligible[eligible$tier == tier, ], params$outcome, tier)
-    }
-    transform(bind_rows(results), outcome = params$label)
+# The primary comparison gives each eligible opening equal weight within shown/hidden.
+pooled_estimates <- function(data, outcome) {
+    data$y <- as.numeric(data[[outcome]])
+    data <- data[is.finite(data$y), ]
+    overall <- felm(y ~ shown | 0 | 0 | employer, data = data)
+    by_tier <- felm(y ~ 0 + tier + tier:shown | 0 | 0 | employer, data = data)
+    tiers <- levels(data$tier)
+    slopes <- paste0("tier", tiers, ":shown")
+    delta <- c(coef(overall)[["shown"]], coef(by_tier)[slopes])
+    se <- sqrt(c(vcov(overall)["shown", "shown"], diag(vcov(by_tier))[slopes]))
+    hidden <- subset(data, shown == 0)
+    data.frame(delta = unname(delta), delta.se = unname(se), delta.t.stat = unname(delta / se),
+               tier = c("Pooled", tiers),
+               mu = c(mean(hidden$y), as.numeric(tapply(hidden$y, hidden$tier, mean))),
+               n = c(nrow(data), as.integer(table(data$tier))),
+               num.groups = c(length(unique(data$employer)),
+                              as.integer(tapply(data$employer, data$tier, n_distinct))))
+}
+
+get_outcomes <- function(data, standardized = FALSE) {
+    estimates <- lapply(to.estimate, function(params) {
+        eligible <- subset(data, eval(parse(text = params$restrictions)))
+        if (standardized) {
+            overall <- arm_average(eligible, params$outcome, "Pooled")
+            by_tier <- lapply(split(eligible, eligible$tier), function(x)
+                arm_average(x, params$outcome, as.character(x$tier[1])))
+            result <- bind_rows(overall, bind_rows(by_tier))
+        } else {
+            result <- pooled_estimates(eligible, params$outcome)
+        }
+        transform(result, outcome = params$label)
+    })
+    result <- bind_rows(estimates)
+    result$outcome <- factor(result$outcome, levels = vapply(to.estimate, function(x) x$label, character(1)))
+    result
 }
 
 first <- filter(df.all, is.first.opening)
-samples <- list("All arms; All openings" = df.all, "All arms; First openings" = first,
-                "Ambiguous; First openings" = filter(first, arm == "Ambiguous"),
-                "Explicit; First openings" = filter(first, arm == "Explicit"))
+samples <- list("All cells, all openings" = df.all, "All cells, first" = first,
+                "Ambiguous, first" = filter(first, G4 | G5 | G6),
+                "Explicit, first" = filter(first, G2 | G3))
 files <- c("trt_effects", "trt_effects_all_first", "trt_effects_ambiguous", "trt_effects_explicit")
-outcomes <- vapply(to.estimate, function(x) x$label, character(1))
 results <- list()
 for (i in seq_along(samples)) {
-    estimates <- bind_rows(lapply(to.estimate, function(x) get_outcome(samples[[i]], x)))
-    estimates$outcome <- factor(estimates$outcome, levels = outcomes)
+    estimates <- get_outcomes(samples[[i]])
     saveRDS(estimates, file.path("../computed_objects", paste0(files[i], ".rds")))
     results[[i]] <- transform(estimates, sample = names(samples)[i])
 }
+
+disclosure <- filter(df.all, G2 | G3 | G4 | G5 | G6) %>%
+    mutate(arm = ifelse(G2 | G3, "Explicit", "Ambiguous"))
+sensitivity <- get_outcomes(disclosure, standardized = TRUE)
+results[[length(results) + 1]] <- transform(sensitivity, sample = "Two arms, standardized")
 saveRDS(bind_rows(results), "../computed_objects/trt_effects_robust.rds")
