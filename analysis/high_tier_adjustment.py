@@ -1,7 +1,8 @@
 """Regenerate the applicant-sorting robustness table with make -C writeup high-tier-adjustment.
 
 Uses R/data.table, numpy, pandas, scipy, scikit-learn, torch and sentence-transformers.
-Title vectors are computed locally with the pinned all-MiniLM-L6-v2 revision below.
+MiniLM runs locally. For the OpenAI comparison, install openai and set OPENAI_API_KEY
+on first run; only distinct title strings are sent. Subsequent runs reuse the local cache.
 """
 
 from pathlib import Path
@@ -11,15 +12,18 @@ import tempfile
 
 import numpy as np
 import pandas as pd
+from scipy.linalg import eigh
 from scipy.stats import t
 from sklearn.compose import ColumnTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import Ridge
 from sklearn.metrics import r2_score
-from sklearn.model_selection import GridSearchCV, KFold, StratifiedKFold
-from sklearn.pipeline import Pipeline, make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.model_selection import KFold, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import KernelCenterer, OneHotEncoder, StandardScaler
+from sklearn.metrics.pairwise import linear_kernel
+
+from openai_title_embeddings import title_vectors
 
 CATEGORICAL = [
     "level1",
@@ -41,7 +45,7 @@ NUMERIC = [
 ]
 
 
-def model(use_title, embedding_cols):
+def listing_features(use_title):
     features = [
         ("metadata", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL),
         (
@@ -60,14 +64,7 @@ def model(use_title, embedding_cols):
                 "opening_title",
             )
         )
-    if embedding_cols:
-        features.append(("embedding", "passthrough", embedding_cols))
-    return Pipeline(
-        [
-            ("features", ColumnTransformer(features)),
-            ("ridge", Ridge(solver="lsqr", tol=1e-7)),
-        ]
-    )
+    return ColumnTransformer(features)
 
 
 def difference_in_means(outcome, shown):
@@ -84,24 +81,62 @@ def difference_in_means(outcome, shown):
     return 100 * np.array([effect, se, effect - margin, effect + margin])
 
 
-def fit_scores(data, target, seed, use_title, embedding_cols):
-    z = data.shown.to_numpy()
-    y = data[target].to_numpy()
-    pred = np.empty(len(data))
-    for train, test in StratifiedKFold(5, shuffle=True, random_state=seed).split(
-        data, z
-    ):
-        control = train[z[train] == 0]
-        inner = KFold(4, shuffle=True, random_state=seed)
-        fit = GridSearchCV(
-            model(use_title, embedding_cols),
-            {"ridge__alpha": [1, 5, 20, 80, 320]},
-            cv=inner,
-            scoring="neg_mean_squared_error",
+PENALTIES = np.array([1, 5, 20, 80, 320])
+
+
+def ridge_predictions(data, outcomes, train, test, use_title, title_kernel):
+    """Predict both outcomes at every penalty, with a free intercept.
+
+    The linear kernel of concatenated features is the sum of their linear kernels.
+    Working in opening space avoids repeatedly fitting thousands of title columns.
+    """
+    features = listing_features(use_title)
+    x = features.fit_transform(data.iloc[train])
+    k_train = linear_kernel(x)
+    k_test = linear_kernel(features.transform(data.iloc[test]), x)
+    if title_kernel is not None:
+        k_train += title_kernel[np.ix_(train, train)]
+        k_test += title_kernel[np.ix_(test, train)]
+    center = KernelCenterer()
+    eigenvalues, basis = eigh(center.fit_transform(k_train))
+    y = outcomes[train]
+    projections = basis.T @ (y - y.mean(axis=0))
+    weights = projections[:, None, :] / (
+        eigenvalues[:, None, None] + PENALTIES[None, :, None]
+    )
+    return np.einsum("ij,jpo->ipo", center.transform(k_test) @ basis, weights) + y.mean(
+        axis=0
+    )
+
+
+def fit_scores(data, outcomes, seed, use_title, title_kernel):
+    shown = data.shown.to_numpy()
+    predictions = np.empty_like(outcomes)
+    folds = StratifiedKFold(5, shuffle=True, random_state=seed)
+    for train, test in folds.split(data, shown):
+        control = train[shown[train] == 0]
+        errors = []
+        for inner_train, inner_test in KFold(4, shuffle=True, random_state=seed).split(
+            control
+        ):
+            validation = control[inner_test]
+            candidates = ridge_predictions(
+                data,
+                outcomes,
+                control[inner_train],
+                validation,
+                use_title,
+                title_kernel,
+            )
+            errors.append(
+                np.mean((outcomes[validation, None, :] - candidates) ** 2, axis=0)
+            )
+        best = np.mean(errors, axis=0).argmin(axis=0)
+        candidates = ridge_predictions(
+            data, outcomes, control, test, use_title, title_kernel
         )
-        fit.fit(data.iloc[control], y[control])
-        pred[test] = fit.predict(data.iloc[test])
-    return pred
+        predictions[test] = candidates[:, best, np.arange(outcomes.shape[1])]
+    return predictions
 
 
 MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
@@ -152,14 +187,30 @@ def title_embeddings(titles):
     )
 
 
-def table_rows(data):
-    embeddings = title_embeddings(data["opening_title"])
-    data = pd.concat([data, embeddings], axis=1)
+def table_rows(data, cache_path):
+    outcomes = data[["earnings", "hours"]].to_numpy()
+    mini = title_embeddings(data["opening_title"]).to_numpy()
+    openai = title_vectors(data["opening_title"], cache_path).to_numpy()
     specifications = [
-        ("Opening characteristics", False, []),
-        ("Plus title words", True, []),
-        ("Plus title words and embeddings", True, list(embeddings.columns)),
+        ("Opening characteristics", False, None),
+        ("Plus title words", True, None),
+        ("Plus title words and MiniLM", True, mini),
+        ("Plus title words and OpenAI", True, openai),
     ]
+    scores = {}
+    for label, use_title, vectors in specifications:
+        # These pretrained vectors depend only on the title, not on the assignment or outcome.
+        kernel = (
+            linear_kernel(vectors.astype(np.float64)) if vectors is not None else None
+        )
+        scores[label] = np.mean(
+            [
+                fit_scores(data, outcomes, seed, use_title, kernel)
+                for seed in (2026, 37, 811)
+            ],
+            axis=0,
+        )
+        print("Completed", label, flush=True)
     rows = [
         r"\begin{tabular}{lrrcr}",
         r"\toprule",
@@ -167,17 +218,12 @@ def table_rows(data):
         r"\midrule",
     ]
     shown = data["shown"].to_numpy()
-    for outcome, label in [("earnings", "Prior earnings"), ("hours", "Prior hours")]:
-        y = data[outcome].to_numpy()
+    for column, label in enumerate(["Prior earnings", "Prior hours"]):
+        y = outcomes[:, column]
         rows.append(r"\multicolumn{5}{l}{\textit{" + label + r"}} \\")
         comparisons = [("Unadjusted", difference_in_means(y, shown), "--")]
-        for name, use_title, embedding_cols in specifications:
-            # Each opening gets three predictions; none uses its own outcome.
-            predictions = [
-                fit_scores(data, outcome, seed, use_title, embedding_cols)
-                for seed in (2026, 37, 811)
-            ]
-            score = np.mean(predictions, axis=0)
+        for name, predicted in scores.items():
+            score = predicted[:, column]
             hidden = shown == 0
             r2 = r2_score(y[hidden], score[hidden])
             comparisons.append(
@@ -202,8 +248,13 @@ def main():
     parser.add_argument(
         "--output", type=Path, default=ROOT / "writeup/tables/high_tier_adjustment.tex"
     )
+    parser.add_argument(
+        "--embedding-cache",
+        type=Path,
+        default=ROOT / ".gitignored/openai-title-embeddings.sqlite",
+    )
     args = parser.parse_args()
-    rows = table_rows(opening_data(args.applications))
+    rows = table_rows(opening_data(args.applications), args.embedding_cache)
     args.output.write_text(rows, encoding="utf-8")
 
 
