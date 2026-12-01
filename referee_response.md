@@ -17,3 +17,11 @@
 For match outcomes, our primary comparison pools all experimental conditions where workers saw a tier and compares them with all conditions where the tier was hidden. The hidden group includes the optional-tier cell (400) and the control cell (399). We give eligible openings equal weight within each group, include repeat openings, and cluster standard errors by employer. This preserves the original comparison and its point estimates. Of 220,510 eligible openings, 94,915 had a hire and 73,866 met the contract criteria for the wage and hours analyses.
 
 We also report a narrower comparison in the appendix. It estimates the shown-minus-hidden difference within each of the two disclosure arms, then averages those differences using the arms’ shares of eligible openings. For hours worked the main estimate is +4.60 log points (95% CI +1.12 to +8.07). The narrower estimate is +3.52 (−0.25 to +7.29). These comparisons answer different questions because the main estimate includes the full mix of hidden posting conditions.
+
+## Referee 3
+
+### Empirical content of cheap-talk signaling
+
+We now connect the experiment to the sender sorting, receiver beliefs, and incentive compatibility framework of Backus, Blake, and Tadelis (2019). The literature section explains how randomized disclosure identifies worker responses and how higher wage demands create a potential cost of announcing a high tier.
+
+We also added a sender-side test in the empirical appendix. Among first openings whose tier was hidden, we compare hiring decisions between applicants to the same opening, allowing the effects of applicant experience and hourly bid to vary by the employer’s chosen tier. Experience predicts hiring at each tier. In the randomly hidden arm, doubling one plus prior earnings predicts a 0.056 percentage point smaller increase in hiring probability at high-tier openings than at low-tier openings (95% CI for high minus low −0.099 to −0.013). In the explicitly hidden arm the difference is −0.021 points (−0.045 to +0.003). The results provide little support for a steeper hiring gradient at high-tier employers. We interpret these conditional relationships alongside the experimental evidence on how workers respond to the posted tier.

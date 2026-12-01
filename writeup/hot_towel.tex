@@ -71,6 +71,7 @@
 
 \input{params_reg_experience.tex}
 \input{params_opening_contrasts.tex}
+\input{params_private_tier_hiring.tex}
 \input{params_reg_wb_pr_apps.tex}
 \input{params_welfare.tex}
 
@@ -232,6 +233,8 @@ Arguably, the most famous contribution is the establishment and analysis of sign
  
 
 Our focus on searchable cheap talk messages about general preferences is novel. Here, messages are intended for the entire market, and declare preference on a horizontal dimension like experience that all employers might prefer, but arguably to different degrees. Cheap talk is not facilitated by making it ``scarce,'' but by making it particularly easy and by providing a unifying language that can be easily understood and searched over. Due to the global nature of the messaging the type of theory necessary to understand its impact is therefore also different. 
+
+\citet{backus2019empirical} distinguish three empirical questions about signaling. Do different senders choose different messages, do receivers act on those messages, and what makes a message credible? On eBay, sellers who choose round prices accept comparable offers more frequently. In our setting, we examine whether employers' private tier choices predict whom they hire from the same applicant pool (Appendix Table~\ref{tab:private_tier_hiring}). Random disclosure after the tier is chosen identifies workers' responses to seeing the message. The bids also reveal a potential cost of advertising a high tier because a given worker asks for a higher wage. An employer's payoff from announcing a different tier remains unobserved.
 
 Perhaps the closest related paper is \cite{tadelis2011information}, but in this case, it was the platform that invested in the costly collection of additional objective information about quality to thicken markets and encourage sorting, as opposed to participants themselves using cheap talk for organization.
 \cite{belot_etal2018} study information provision about occupational fit for job-seekers, but it is their platform that determines the definition of ``fit.'' 
@@ -2099,6 +2102,45 @@ Similar tier shares are consistent with truthful reporting, but switches in oppo
 \subsection{Additional Empirical Results}\label{online_app:additional_empirical}
 
 
+
+\subsubsection{Private tier choices and hiring}\label{app:private_tier_hiring}
+
+Do employers who privately request experts favor the more experienced applicant more strongly at a comparable hourly bid? In the randomly hidden arm, experience predicts hiring within all three tiers. The high-minus-low difference in the hiring slope per doubling of one plus prior earnings is \AmbiguousHiringGap{} percentage points (95\% interval in brackets). In the explicitly hidden arm the difference is \ExplicitHiringGap{} percentage points. Prior hours yield the same ordering of the high and low slopes in the full samples. Restricting the comparison to openings with both a hire and a nonhire gives imprecise differences in both arms. We therefore find little support for a steeper within-opening hiring gradient among employers choosing the high tier. These slopes describe choices among the applicants each opening attracted. Pool composition, baseline hiring probabilities, and applicant attributes observed by employers can all affect the comparison.
+
+\begin{table}[htbp]
+\centering
+\caption{Hiring and applicant experience within openings whose tier was hidden}
+\label{tab:private_tier_hiring}
+{\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrcc}
+\toprule
+ & & \multicolumn{3}{c}{Experience slope by tier} & \multicolumn{2}{c}{High minus low [95\% CI]} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Arm & Measure & Low & Medium & High & All choice sets & With hires and nonhires \\
+\midrule
+\PrivateTierSlopeRows
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par
+
+\smallskip
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrc}
+\toprule
+ & & & & \multicolumn{2}{c}{Openings with} & Within-opening variation (\%) \\
+Arm & Openings & Applications & Hires & Zero hires & Multiple hires & Earnings / hours \\
+\midrule
+\PrivateTierSampleRows
+\bottomrule
+\end{tabular}
+\end{adjustbox}}
+\par\smallskip
+\begin{minipage}{0.98\linewidth}\footnotesize
+\emph{Notes:} The samples are first eligible nonprivate openings in the randomly hidden ambiguous arm (cell 403) and the explicitly hidden arm (cell 402). Each opening has at least two distinct eligible applicants. Each application receives equal weight, including employer-initiated applications. The outcome is an indicator for a recorded hire. Bids must exceed one cent per hour. Prior earnings and hours must be observed and nonnegative. We fit linear probability models separately by arm and experience measure, with opening fixed effects and tier-specific slopes on experience and log hourly bid. Slopes are percentage points per doubling of one plus prior earnings (dollars) or hours. Intervals cluster by opening and worker. The final column of the first panel repeats the high-minus-low comparison among openings with at least one hired and one unhired eligible application. Openings with zero hires enter the full specification with a zero outcome on each application. Multiple hires count separately. The lower panel gives counts for the full specification and the percentage of openings with at least two distinct observed values of each experience measure. The median within-opening standard deviations of log-base-two experience (earnings and hours) are \AmbiguousWithinSD{} in cell 403 and \ExplicitWithinSD{} in cell 402.
+\end{minipage}
+\end{table}
 
 \subsubsection{Adjusting for opening characteristics in the high tier}
 
