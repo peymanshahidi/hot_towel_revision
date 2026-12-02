@@ -50,15 +50,14 @@ df.melted <- df.by.month %>%
     select(frac.low, frac.med, frac.high, month, year) %>%
     as.data.frame %>% 
     melt(id.vars = c("month", "year")) %>%
-    mutate(t = month/12 + year) %>%
-    filter(t <= 2015) %>%
+    mutate(t = lubridate::make_datetime(year, month, 1)) %>%
+    filter(t < lubridate::ymd("2015-01-01", tz = "UTC")) %>%
     mutate(pretty.variable = factor(variable,
                                     levels = c("frac.low", "frac.med", "frac.high"),
-                                    labels = c("Low", "Med", "High"))) %>%
-    mutate(t = lubridate::date_decimal(t))
+                                    labels = c("Low", "Med", "High")))
 
 
-exp.ended <- lubridate::date_decimal(11/12 + 2013)
+exp.ended <- lubridate::ymd("2013-12-05", tz = "UTC")
 
 g <- ggplot(data = df.melted,
             aes(x = t,
@@ -78,16 +77,16 @@ g <- ggplot(data = df.melted,
     geom_text_repel(data = df.melted %>%
                         filter(t == max(t)), 
                     aes(label = pretty.variable),
-                    segment.color = "grey") +     
+                    segment.color = "grey", seed = 1) +
     scale_y_continuous(labels = percent) +
-    expand_limits(x = lubridate::date_decimal(2015.1), y = 0) +
+    expand_limits(x = lubridate::ymd("2015-02-01", tz = "UTC"), y = 0) +
     theme(legend.position = "none") + 
     annotate("text",
              x = exp.ended,
              y = 0.1,
              label = "Experiment\nended",
              colour = "red") +
-    ylab("Fraction\nof employers\nselecting a tier") +
+    ylab("Share of\nopenings") +
     theme(axis.title.y = element_text(angle = 0))
 
-JJHmisc::writeImage(g, "tiers_over_time", path = "../writeup/plots/", width = 5, height = 2)
+JJHmisc::writeImage(g, "tiers_over_time", path = "../writeup/plots/", width = 5, height = 2, svg.include = TRUE)

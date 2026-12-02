@@ -70,6 +70,7 @@
 \input{params_signal_effects_experience.tex}
 
 \input{params_reg_experience.tex}
+\input{params_opening_contrasts.tex}
 \input{params_reg_wb_pr_apps.tex}
 \input{params_welfare.tex}
 
@@ -172,7 +173,7 @@ We refer to these tiers as ``low,'' ``medium,'' and ``high,'' respectively}
 % In response to revelation of the cheap talk signal, job-seekers targeted their applications to employers of the right ``type,'' and tailored their wage bids, affecting who was matched to whom and at what wage.
 % The treatment increased measures of match quality through better sorting, illustrating the power of cheap talk  for talent matching.  \newline \newline
 
-In a labor market with cheap talk, employers send messages about their willingness to pay for higher-ability workers, which job-seekers use to direct their search and adjust wage bids. Theoretically, under certain conditions, an informative separating equilibrium exists. Such cheap-talk improves sorting and efficiency, and wages adjust. This is borne out in an experiment in an online freelance labor market: only some employers' stated preferences for experienced workers were revealed to job-seekers. Revealing employers' preferences changed where job-seekers applied and what they bid. More experienced workers sorted toward employers seeking expertise. Among observed contracts, average log hours were higher when preferences were shown. The wage-bill estimate was also positive, with a confidence interval that includes zero.
+In a labor market with cheap talk, employers send messages about their willingness to pay for higher-ability workers, which job-seekers use to direct their search and adjust wage bids. Theoretically, under certain conditions, an informative separating equilibrium exists. Such cheap-talk improves sorting and efficiency, and wages adjust. This is borne out in an experiment in an online freelance labor market: only some employers' stated preferences for experienced workers were revealed to job-seekers. Revealing employers' preferences changed where job-seekers applied and what they bid. Disclosure widened the high--low gap in applicants' mean log prior earnings by \ApplicantEarningsGapPct{}\% and in mean log prior hours by \ApplicantHoursGapPct{}\%. Among observed contracts, average log hours were higher when preferences were shown. The wage-bill estimate was also positive, with a confidence interval that includes zero.
 
 %In a labor market model incorporating cheap talk, employers send messages about their willingness to pay for higher-ability workers, which job-seekers use to direct their search and adjust wage bids. This communication leads, under certain conditions, to an informative separating equilibrium affecting applications and wages across firms. An experiment in an online freelance labor market tested this model: only some employers' preferences for experienced workers were revealed to job-seekers. Revealing employers' preferences changed where job-seekers applied and what they bid. More experienced workers sorted toward employers seeking expertise. Among observed contracts, average log hours were higher when preferences were shown. The wage-bill estimate was also positive, with a confidence interval that includes zero.
 
@@ -206,11 +207,11 @@ Some jobs are willing to pay more than others for more experienced, expert worke
  
 We apply these insights as a guide for our empirical analysis of a cheap-talk intervention on a large online freelance platform. Cheap talk is introduced by asking firms to click for each job posting whether they want ``entry level workers at the lowest rate'' or ``experts at higher rates.'' There is also a third, intermediate option. Jobs are randomized into different treatment arms. In the explicit arm, a random set of firms is informed that their selection is visible to job seekers, so they have strategic incentives vis-\`a-vis their potential applicants. Another set of firms is informed that their selection is not revealed to job seekers, so they have no strategic incentives vis-\`a-vis their potential applicants. If lack of incentives makes truth-telling a focal point, we would expect firms in the latter treatment to reveal their true preferences. If strategic incentives favor mis-representation of preferences in the first treatment, one might expect differences in the distribution of answers relative to the second treatment. Across nine broad occupational categories and the three choice options within each, there is no statistical difference in answers even though choice probabilities are tightly estimated. 
 
-The similarity of the distributions leaves open whether some firms would have chosen a different tier if their answer were public. To study how workers respond to a given message, we use the ambiguous arm. Firms chose their tier before learning whether applicants would see it, so within a chosen tier we can compare first openings whose messages were shown with first openings whose messages were hidden. For firms that selected ``experts at higher rates'' revealing the messages increases the average measured ability of applicants (proxied either by cumulative prior earnings or experience on the platform) relative to their counterparts that had their selection hidden by 7\%. The opposite holds for firms who select ``entry level workers at lowest rates,'' where measured ability decreases by an entire 18\%. Ability sorting therefore increases, raising the average log-ability gap between firms wanting ``experts'' and those wanting ``entry level'' by 50\% compared to the sorting that arises in the absence of the messages. These results approximately carry over to the quality of the worker that is actually hired.
+The similarity of the distributions leaves open whether some firms would have chosen a different tier if their answer were public. To study how workers respond to a given message, we use the ambiguous arm. Firms chose their tier before learning whether applicants would see it, so within a chosen tier we can compare first openings whose messages were shown with first openings whose messages were hidden. Revelation widened the gap between high- and low-tier openings in applicants' mean log prior earnings by \ApplicantEarningsGapPct{}\% of the gap observed when tiers were hidden. Measured by prior hours, the gap widened by \ApplicantHoursGapPct{}\%. Among openings with an eligible hire, we also find a wider gap in hired workers' prior earnings, though the estimate is less precise.
 
- For jobs that have their selections revealed to workers, the number of applications shifts away from those who selected ``entry level'': relative to counterparts with hidden selection, applications drop by 15\%. The applicants are now less costly because of their low skills, but even a given worker reduces her/his wage demands when s/he sees that the firm selected ``entry level'' relative to her/his bids at similar firms where the information is hidden. This conforms with our basic theory, though the size of the effect might be surprising: Using worker-fixed effects to control for worker quality shows a substantial reduction of 10\% when ``entry level'' is revealed rather than hidden even though firms in either case can obviously use their usual job description to convey any message they like. On the contrary, for firms that select ``experts'' the visibility of this selection increases wage demands relative to bids of the same worker at similar firms where the selection is hidden, increasing wage demands of a given worker by roughly 10\%. So asking for and attracting better workers is partially offset by higher wages for a given worker's skill, while asking for low-skilled workers is rewarded by lower wage demands for a given worker's skill.  
- 
- Among filled openings meeting our contract criteria, the estimated differences in hours worked and the wage bill were about \HoursEffectPool{}\% and \WageBillEffectPool{}\%, respectively. The confidence interval for hours excludes zero, while the interval for the wage bill includes zero. The estimated change in the probability of hiring was \HireEffectPP{} percentage points. Employers whose preferences were revealed also gave the platform slightly higher recommendation scores on average, though this estimate is imprecise. The fraction of firms that choose each of the answers remains remarkably stable over time, even when the first treatment arm (selection is shown to workers) is rolled out to the whole market. This shows that the market does not unravel in any direction once firms gather experience with this new tool.
+ Entry-level openings received fewer worker-initiated applications when employers' preferences were shown. Applications fell even among workers with zero prior platform hours. The proportional decline was larger among applicants with at least 1,000 prior hours. Workers also adjusted what they asked to be paid. With worker fixed effects, revealing the low tier reduced hourly bids by \BidChangeLowRevealedWorkerFE{} log points, and revealing the high tier raised them by \BidChangeHighRevealedWorkerFE{} log points. An employer asking for expertise therefore faces higher bids even from a given worker.
+
+ Among filled openings meeting our contract criteria, the estimated differences in hours worked and the wage bill were about \HoursEffectPool{} and \WageBillEffectPool{} log points, respectively. The confidence interval for hours excludes zero, while the interval for the wage bill includes zero. The estimated change in the probability of hiring was \HireEffectPP{} percentage points. Employers whose preferences were revealed also gave the platform slightly higher recommendation scores on average, though this estimate is imprecise. After the platform began displaying every employer's choice, all three tiers remained in use and roughly one in five openings with a recorded tier chose the high tier.
 
 Why is the additional cheap talk feature successful in allowing better sorting in the market? Could firms not write whatever they please in the job description? Job descriptions have two downsides: they are messy and hard to read through at a glance, and they lack a clear vocabulary. Firms that require an expert might alternatively say that they value experience, look for high skills, appreciate quality work, or have complex tasks to perform. The lack of a common language that can be easily searched makes it difficult and time consuming to spot the right jobs. Nevertheless, higher ability workers already manage to apply more to firms that desire them, even without the standardized cheap-talk option. But the institutionalized cheap talk feature provides one common vocabulary, and is visible and easily searchable. Sorting improves further, and wage demands adjust accordingly. 
 
@@ -816,7 +817,7 @@ The applicant sample includes applications with an hourly bid above one cent, pr
 
 Within tier $k$, let $\hat{\beta}_k^1$ be the average of $\bar{\ell}_j$ across openings whose preference was shown and $\hat{\beta}_k^0$ the corresponding average across openings whose preference was hidden. Every opening counts equally, regardless of how many applications it received. The difference $\hat{\beta}_k^1-\hat{\beta}_k^0$ measures how revelation changed the composition of the average opening's applicant pool. We use a two-sample Welch interval for this difference, allowing the variance across openings to differ by revelation status.\footnote{Workers can apply to multiple openings. As a check, we estimated the same contrasts using application-level regressions weighted by $1/n_j$, clustering by opening and worker. The standard errors for low, medium, and high tiers were 0.040, 0.024, and 0.040 log points, respectively, compared with 0.039, 0.023, and 0.040 using opening means.}
 
-The left panel of Figure~\ref{fig:compare_experience} plots the means for openings with preferences hidden and shown. The label between each pair gives the difference and its standard error.
+The left panel of Figure~\ref{fig:compare_experience} plots the means for openings with preferences hidden and shown. The label between each pair gives the difference and its standard error. Below the plot we report the change in the high--low gap, the direct comparison implied by the sorting prediction.
 
 
 \begin{figure}[h!]
@@ -824,14 +825,25 @@ The left panel of Figure~\ref{fig:compare_experience} plots the means for openin
 \caption{Comparison of applying and hired worker experience by employer vertical preference tier and message revelation in the ambiguous arm \label{fig:compare_experience}}
 \begin{minipage}{0.80 \linewidth} 
 \includegraphics[width = 0.9\linewidth]{./plots/compare_experience.pdf}
-\end{minipage} 
+\end{minipage}
+\par\smallskip
+{\small
+\begin{tabular}{lrrc}
+\toprule
+ & \multicolumn{2}{c}{High--low gap} & Change in gap \\
+ & Hidden & Shown & (95\% CI) \\
+\midrule
+\SortingGapRows
+\bottomrule
+\end{tabular}}
+\par\smallskip
 \begin{minipage}{1.0 \linewidth}
 \begin{footnotesize}
 \begin{singlespace}
   \emph{Notes:} Each point averages opening-level means of log cumulative prior earnings in the ambiguous arm. The left panel uses eligible applications and the right panel uses eligible hires. Each opening receives equal weight within its tier and revelation status.
     \signaldef{}.
     \ambigdef{}. 
-    The error bars indicate the 95\% confidence interval for the conditional mean.
+    The error bars indicate the 95\% confidence interval for the conditional mean. The rows below the plot express the high--low difference in log points (100 times the difference in logs). The last column subtracts the hidden gap from the shown gap. Each interval uses the sampling variances of the four opening-level cell means and Welch degrees of freedom.
 \end{singlespace}
 \end{footnotesize}
 \end{minipage} 
@@ -907,7 +919,27 @@ This restriction removes about 1\% of job openings.}$^,$\footnote{There is no ev
 \end{minipage} 
 \end{figure}  
 We observe that in both arms, applicant pool reductions are concentrated in the low tier, with message revelation having little discernible effect in the other tiers. For low types this seems broadly consistent with effects driven by heterogenous valuations.
-We do not see opposite effects for high type firms, though.
+Table~\ref{tab:organic_experience} counts applications initiated by workers in the ambiguous arm, including postings that received none. At entry-level openings, applications from workers with zero prior platform hours fell by \OrganicLowNoviceDecline{}\%, while applications from workers with at least 1,000 prior hours fell by \OrganicLowExperiencedDecline{}\%. Applications fell in each experience group, with the largest proportional decline in the most experienced group. At high-tier openings the estimated change in the number of applications from workers with at least 1,000 hours is close to zero.
+
+\begin{table}[htbp]
+\centering
+\caption{Worker-initiated applications per opening by prior platform hours}
+\label{tab:organic_experience}
+{\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Low tier} & \multicolumn{2}{c}{High tier} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Prior hours & Hidden & Change [95\% CI] & Hidden & Change [95\% CI] \\
+\midrule
+\ApplicationCountRows
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+\emph{Notes:} Each observation is an employer's first eligible nonprivate opening in the ambiguous arm. Counts exclude applications initiated by employers and include zeros. Change is the shown mean less the hidden mean within tier, with a two-sample Welch interval. The 1,000-hour cutoff is exploratory.
+\end{minipage}
+\end{table}
 
 To assess the actual effects of message revelation, we can compare the total number of applicants by treatment assignment without conditioning on the tier.
 To do this, we can regress the log number of applications per job on whether the message was revealed:
@@ -989,7 +1021,7 @@ This ``within'' estimator allows us to compare the decision-making of workers th
   \emph{Notes:} This figure reports estimates of (\ref{eq:bidding}).
   The sample consists of all applications sent to job openings in the ambiguous arm of the experiment.
   In each regression, a worker specific fixed effect is included.
-  Standard errors are clustered at the level of the individual worker.
+  Standard errors are clustered by worker and opening.
   The dependent variables are the worker's hourly wage bid, profile rate at time of application and past hours-worked at time of application.
   Standard errors are calculated for each of these conditional means and a 95\% CI is shown.  
   Standard errors are robust to heteroscedasticity.
@@ -1006,7 +1038,7 @@ The coefficient on \textsc{MedTier} implies workers increase their wage bids by 
 Note again these results are from a regression with a worker-specific fixed effect, and so these changes in bids are not due to changes in composition.
 
 When the message is revealed, workers adjust their wage bids much more strongly.
-They bid \BidChangeLowRevealedWorkerFE{}\% less when $\textsc{ShownPref = 1}$ when they know it is a low tier opening; if the worker learns it is a high tier job opening, they bid an additional \BidChangeHighRevealedWorkerFE{}\% more, on top of the \BidIncreaseHighWorkerFE{}\% increase noted above.
+Within worker, revealing the low tier reduced the log wage bid by \BidChangeLowRevealedWorkerFE{} log points (95\% CI $[\BidLowInterval{}]$). Revealing the high tier increased it by \BidChangeHighRevealedWorkerFE{} log points (95\% CI $[\BidHighInterval{}]$). Both intervals allow bids to be correlated across applications to the same opening and across applications by the same worker.
 
 If our within-worker approach removes worker composition effects, neither the tier nor the revelation of the tier should matter much for outcomes that are quasi-fixed attributes of the applicant.
 In the middle panel of Figure~\ref{fig:bidding_effect} the outcome is the applicant's log profile rate. 
@@ -1084,7 +1116,7 @@ The largest estimated decline in applications is in the low tier (about \NumApps
 Across all tiers, the estimated change in the probability of hiring is \HireEffectPP{} percentage points (95\% CI $[\HireLowerPP{},\,\HireUpperPP{}]$). Among openings meeting the contract criteria, the estimated wage difference is positive in the high tier (about \WageEffectHigh{} log points) and negative in the low tier (about $-\WageEffectLow{}$ log points). The all-tier wage estimate is slightly negative and its interval includes zero. The composition of hired workers also differs across assignments, particularly in the low tier (Figure~\ref{fig:compare_experience}).
 In Appendix~\ref{online_app:welfare}, we show that on a per-application basis and with worker specific fixed effects, workers had higher application success probabilities and higher expected values (wage bids times success probability), when applying to {$\textsc{ShownPref}=1$} job openings.
 
-Across tiers, the estimated differences in log hours worked and the log wage bill are \HoursEffectPool{} and \WageBillEffectPool{} log points, respectively. The 95\% interval for hours worked is $[1.12,\,8.07]$ log points. For the wage bill it is $[-1.40,\,6.74]$ log points.
+Across tiers, the estimated differences in log hours worked and the log wage bill are \HoursEffectPool{} and \WageBillEffectPool{} log points, respectively. The 95\% interval for hours worked is $[1.12,\,8.07]$ log points. For the wage bill it is $[-1.40,\,6.74]$ log points. Appendix Table~\ref{tab:opening_billing} reports 90-day recorded hours and charges per eligible posted opening, including openings with no applications. The intervals for those differences include zero.
 
 \begin{figure}[h!]
 \centering
@@ -1103,27 +1135,22 @@ Across tiers, the estimated differences in log hours worked and the log wage bil
 \end{figure} 
 
 
-\subsection{Separating Equilibrium in the Long-run} 
+\subsection{Tier choices after platform-wide rollout}
 
-A limitation of our experimental design is that it does not directly shed light on the repeated choices of firms over time, nor on the full market equilibrium when all firms are treated. Our variation comes from a setting where some firms get treated and others do not. If the block-recursive nature of our theory is valid, the insights from the within-market setting should carry over to a treatment of the full market, as the fraction of treated individuals did not matter. A particular implication in Part 5 of Proposition \ref{comparison1} is that the incentives to send particular messages should not be affected by the amount of firms that are treated in the market.
+At the end of the experiment, the platform told all employers that applicants would see their chosen tier and displayed the choice on every posting. Part~5 of Proposition~\ref{comparison1} predicts that an employer's incentive to choose a given tier is independent of how many other employers can display theirs. The rollout lets us examine how common each choice remained once all employers could display it.
 
-At the conclusion of the experiment, message revelation was rolled out to the entire market: all employers received an experience identical to the ${\textsc{ShownPref} = 1}$ cell in the explicit arm, meaning that all employers now knew their preferences would be revealed (and they were revealed).
-There are two empirical approaches that allow us to investigate whether a separating equilibrium persisted:
-we can (1) look at the fraction of job openings selecting the various tiers in the post period, and (2) look at trends within employer in the tier choice.
-
-
-To investigate the evolution of choices into the post-experimental period, Figure~\ref{fig:tiers_over_time} shows the fraction of employers choosing the various tiers over time, with the end of the experiment indicated. The figure shows that the share of high-tier choices remains remarkably constant over time. It does not seem to be affected by the fact that only parts of the market could show their messages during the experiment compared to the roll-out over the whole market after the experiment, in line with Part 5 of Proposition \ref{comparison1}. There is a bit more volatility in the shares of medium and low-tier messages, with perhaps some evidence of an immediate post roll-out increase in low tier selections, but this does not persist and the long-run pattern seems to be one of relatively stable shares for each of the tiers.  
+Figure~\ref{fig:tiers_over_time} shows the monthly shares of openings in each tier. The high-tier share stayed close to one fifth throughout. The low-tier share rose from 28\% in November 2013 to 34\% in December, the month of rollout. It fell back to 28\% in January and continued to fluctuate over the following year. All three tiers continued to be used. Since rollout was market-wide, we cannot isolate its effect from other changes over time. The shares also leave open whether individual employers reported their private preferences.
 
 \begin{figure}[h!]
 \centering
-\caption{Employer vertical preference signal choice over time, both before and after the experiment} \label{fig:tiers_over_time} 
+\caption{Monthly tier choices before and after platform-wide rollout} \label{fig:tiers_over_time}
 \begin{minipage}{0.95 \linewidth} 
 \includegraphics[width = 0.95\linewidth]{./plots/tiers_over_time.pdf} 
 \end{minipage} 
 \begin{minipage}{1.0 \linewidth}
 \begin{footnotesize}
 \begin{singlespace}
-  \emph{Notes:} This figure shows the fraction of job openings each month selecting each of the three possible tiers.
+  \emph{Notes:} Each point is the share of openings with a recorded tier in that month that chose the indicated tier. The figure includes months in which more than 10\% of openings had a recorded tier.
   \signaldef{}. 
   The vertical red line indicates when the experiment ended and all employers were asked for their preferences.
   After the experiment, these preferences were always shown to applicants, and employers knew upfront that their signal choices would be revealed. 
@@ -1132,10 +1159,7 @@ To investigate the evolution of choices into the post-experimental period, Figur
 \end{minipage} 
 \end{figure} 
 
-We also looked at firms that posted jobs repeatedly during the experimental period. Recall that in the previous sections we only used the initial job posted by each of these firms. Our theory presumed that firms understand all features of the environment right away. It is conceivable that firms only slowly understand the strategic aspects of their environment, and even though they are truthful in their initial message they become more strategic over time, which could lead to pooling on particularly beneficial messages over time. In Appendix \ref{online_app:choice_over_time} we document that reporting is very stable over time: there is a slight trend away from low and medium-tier choices towards high-tier choices as firms repeatedly post jobs, but even after the tenth job posting firms are only 2\% point more likely to choose the high tier. Importantly, this is not affected by whether the preference was shown or hidden, which is another indication that firms tell the truth even when the message is strategically relevant (in line with the evidence of Appendix~\ref{online_app:informative_messages}). 
-
-So overall, message frequencies stay remarkably stable even as individual employers post jobs repeatedly, but also for the whole market over time and across a large roll-out to all firms. 
-
+A separate comparison follows successive postings by the same employer in the experimental records. The probability of choosing the high tier rose by about 0.2 percentage points per position in the posting sequence (Appendix~\ref{online_app:choice_over_time}). This comparison describes changes among employers who returned to post again.
 
 \section{Conclusion} \label{sec:conclusion}
 
@@ -2197,6 +2221,23 @@ Figure~\ref{fig:trt_effects_robust} compares the main estimates with estimates f
 \end{figure} 
 
 
+\begin{table}[htbp]
+\centering
+\caption{Recorded billing activity per eligible posted opening over 90 days}
+\label{tab:opening_billing}
+\begin{tabular}{lrcc}
+\toprule
+Sample & Openings & Change in hours [95\% CI] & Change in charges (\$) [95\% CI] \\
+\midrule
+\BillingRows
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+\emph{Notes:} We use the same mix of shown and hidden posting conditions as the main match-outcome comparison and include eligible nonprivate openings with zero applications. Each estimate subtracts the hidden mean from the shown mean in levels. Hours and charges retain their recorded values, including zeros and credits. The intervals cluster by employer. Among openings with zero hires recorded in the application data, \PositiveHoursNoHire{} have positive 90-day hours. The separate contract field records at least one assignment on \PositiveHoursWithAssignment{} of these openings. These outcomes measure recorded billing activity per posting.
+\end{minipage}
+\end{table}
+
 \subsubsection{Worker Welfare} 
 \label{online_app:welfare}
 
@@ -2221,18 +2262,11 @@ The average effect on workers was to increase in application success probability
 \subsubsection{Tier Choice Over Time} 
 \label{online_app:choice_over_time}
 
-As employers can and do post multiple job openings during the experiment, we can observe if their tier choices change over time.
-Note that we only use the first observation for our experimental analysis. 
-Table~\ref{tab:employer_choice_fe} reports estimates where the outcome is an indicator for a particular tier choice, and the key explanatory variable is the ordering of the opening, or \textsc{OrderRank}.
-The regressions show no change in probability of selecting low tier over time.
-
-However, there is some movement away from the medium tier, into the high tier.
-In Column~(4), the order rank is interacted with the treatment assignment; there is no evidence that treatment assigned affected the choice over time.
+Table~\ref{tab:employer_choice_fe} relates an opening's tier to its position in the employer's posting sequence. With employer fixed effects, the slope comes from comparing postings by the same employer. In columns~(1)--(3), later postings are slightly less likely to specify the low or medium tier and more likely to specify the high tier. Column~(4) compares the high-tier slope for openings assigned to the explicit shown cell with the slope for all other cells combined. The estimated difference is 0.04 percentage points per position (standard error 0.10).
 
 \input{./tables/employer_choice_fe.tex} 
 
-This is obviously a short-run view, but it does show that there is no evidence that employers are experimenting with truthful revelation but then returning back to a ``pooled'' state after a bad experience.
-If anything, there appears to be less pooling over time. 
+
 
 
 
