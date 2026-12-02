@@ -30,7 +30,7 @@ m.ht.inter <- felm(HT ~ opening.rank*as.numeric(G2) | employer|0|employer,
 out.file <- "../writeup/tables/employer_choice_fe.tex"
 sink(file = "/dev/null")
 s <- stargazer(m.lt, m.mt, m.ht, m.ht.inter,  
-               title = paste("Employer vertical preference signal over time, by treatment assignemnt"),
+               title = paste("Tier choice across successive postings by the same employer"),
                no.space = TRUE,
                font.size = "small", 
                label = "tab:employer_choice_fe",
@@ -38,15 +38,9 @@ s <- stargazer(m.lt, m.mt, m.ht, m.ht.inter,
                dep.var.labels = c("\\textsc{LowTier}",
                                   "\\textsc{MedTier}",
                                   "\\textsc{HighTier}",  "\\textsc{HighTier}"),
-               covariate.labels = c("\\textsc{OpeningRank}", "\\textsc{ShownPref}",
-                                    "\\textsc{ShownPref} x \\textsc{OpeningRank}")
+               covariate.labels = c("\\textsc{OpeningRank}", "Explicit shown cell",
+                                    "Explicit shown cell x \\textsc{OpeningRank}")
                )
 sink()
-note <- paste("This table reports regressions where the dependent variable is an indicator for an employer's vertical preference selection and the independent variables are the chronological rank of the opening (ascending order) for that particular employer, \\textsc{OpeningRank}, and its interactions with \\textsc{ShownPref}.
-\\shownprefdef{}.
-The sample is restricted to employers assigned to the explicit arm that posted more than 1 but fewer than 10 openings.
-\\explicitdef{}.
-In each regression, an employer-specific fixed-effect is included. 
-Standard errors are clustered at the employer level. 
- \\starlanguage") 
+note <- paste("Each outcome indicates the tier selected for the opening. The sample includes all experimental cells and employers with one to nine openings in the analysis file. \\textsc{OpeningRank} is the recorded position in the employer's posting sequence, which can exceed the number of openings retained in this file. Each regression includes employer fixed effects. Only repeat posters contribute to the within-employer slope. In column (4), the explicit shown cell is cell 401 and the comparison group comprises all other cells. Standard errors are clustered by employer. \\starlanguage")
 AddTableNote(s, out.file, note = NoteWrapper(note, 1))
