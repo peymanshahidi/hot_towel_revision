@@ -71,6 +71,7 @@
 
 \input{params_reg_experience.tex}
 \input{params_opening_contrasts.tex}
+\input{params_private_tier_hiring.tex}
 \input{params_reg_wb_pr_apps.tex}
 \input{params_welfare.tex}
 
@@ -232,6 +233,8 @@ Arguably, the most famous contribution is the establishment and analysis of sign
  
 
 Our focus on searchable cheap talk messages about general preferences is novel. Here, messages are intended for the entire market, and declare preference on a horizontal dimension like experience that all employers might prefer, but arguably to different degrees. Cheap talk is not facilitated by making it ``scarce,'' but by making it particularly easy and by providing a unifying language that can be easily understood and searched over. Due to the global nature of the messaging the type of theory necessary to understand its impact is therefore also different. 
+
+\citet{backus2019empirical} distinguish three empirical questions about signaling. Do different senders choose different messages, do receivers act on those messages, and what makes a message credible? On eBay, sellers who choose round prices accept comparable offers more frequently. Random disclosure after the tier is chosen identifies workers' responses to seeing the message. The bids also reveal a potential cost of advertising a high tier because a given worker asks for a higher wage. An employer's payoff from announcing a different tier remains unobserved.
 
 Perhaps the closest related paper is \cite{tadelis2011information}, but in this case, it was the platform that invested in the costly collection of additional objective information about quality to thicken markets and encourage sorting, as opposed to participants themselves using cheap talk for organization.
 \cite{belot_etal2018} study information provision about occupational fit for job-seekers, but it is their platform that determines the definition of ``fit.'' 
@@ -1049,6 +1052,7 @@ However, the effect sizes are only 1/10th of the size of the effects on the wage
 This implies our within-worker approach effectively nets out composition effects. 
 
 The pattern of wage bidding results are consistent with workers directly conditioning on employer willingness to pay.
+When tiers were hidden, higher hourly bids were associated with a larger decline in the odds of hiring at entry-level openings than at expert openings (Appendix Table~\ref{tab:private_tier_hiring}).
 However, there are alternatives explanations.
 For example, perhaps workers perceive the message as indicating the worker's likely costs.
 However, we view these alternative explanations as implausible. 
@@ -2091,6 +2095,36 @@ Similar tier shares are consistent with truthful reporting, but switches in oppo
 \subsection{Additional Empirical Results}\label{online_app:additional_empirical}
 
 
+
+\subsubsection{Hourly bids and hiring at openings with hidden tiers}\label{app:private_tier_hiring}
+
+The tier prompt offered entry-level workers at the lowest rates and experts at higher rates. We examine whether employers' hiring choices reflect this distinction when applicants could not see the selected tier. For first openings with a single recorded hire, we estimate a conditional logit over applicants whose applications had arrived by the employer's decision date. The coefficient on the hourly bid measures the change in an applicant's log odds of selection relative to another candidate when the bid is one dollar higher and observed attributes are held fixed.
+
+\begin{table}[htbp]
+\centering
+\caption{Association between hourly bids and hiring at openings with hidden tiers}
+\label{tab:private_tier_hiring}
+{\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrc}
+\toprule
+ & & & & \multicolumn{3}{c}{Log-odds slope per \$1/hour} & High minus low \\
+\cmidrule(lr){5-7}
+Hidden arm & Sample and effects & Openings & Applications & Low & Medium & High & [95\% CI] \\
+\midrule
+\PrivatePriceRows
+\bottomrule
+\end{tabular}
+\end{adjustbox}}
+\par\smallskip
+\begin{minipage}{0.98\linewidth}\footnotesize
+\emph{Notes:} The ambiguous arm uses cell 403 and the explicit arm uses cell 402. We use eligible nonprivate first openings with at least two distinct applicants and one application per worker by the decision day. Hourly bids must exceed one cent and prior hours and earnings must be observed and nonnegative for all candidates in the set. All models absorb opening effects and allow slopes for the hourly bid, log prior earnings, employer invitation, and log profile rate to vary by tier and arm. The log transformations use $\log_2(1+x)$. A separate indicator marks missing or nonpositive profile rates. Intervals use standard errors clustered by opening and worker.
+\end{minipage}
+\end{table}
+
+Across the full choice sets, higher bids predicted lower hiring odds most strongly for employers who privately selected entry level. To assess the role of persistent differences between applicants, the final rows add worker fixed effects shared across the two hidden arms. This comparison needs workers who sometimes win and sometimes lose to one another, directly or through a chain of hiring decisions. The overlap rows retain those comparisons and give results on the same sample with and without worker effects. Using the ambiguous arm alone would leave only \AmbiguousOnlyOverlap{} openings with this overlap.
+
+The ordering of the low- and high-tier bid slopes persists across specifications, while their magnitudes change. Workers choose their bids and employers observe attributes of the match that we do not. We interpret the estimates as conditional associations among applicants to openings that filled. They provide limited evidence about employers' willingness to pay for a given increment in experience.
 
 \subsubsection{Adjusting for opening characteristics in the high tier}
 

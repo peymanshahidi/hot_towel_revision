@@ -9,6 +9,13 @@ params =
 params += params_exp_details.tex
 params_exp_details.tex: ../analysis/params_exp_details.R ../etl/transformed/openings.rds
 	cd ../analysis && Rscript params_exp_details.R
+params += params_private_tier_hiring.tex
+.PHONY: private-tier-hiring
+private-tier-hiring: params_private_tier_hiring.tex
+
+params_private_tier_hiring.tex: ../analysis/private_tier_hiring.R ../etl/transformed/applications.rds ../etl/transformed/openings.rds
+	cd ../analysis && Rscript private_tier_hiring.R
+
 params += params_opening_contrasts.tex
 .PHONY: opening-contrasts
 opening-contrasts: params_opening_contrasts.tex
